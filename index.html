@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Mickey Shop | สมัครสมาชิก</title>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -16,6 +16,8 @@
     --border: #bfe0f7;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html, body { overflow-x: clip; }
   body {
     font-family: 'Kanit', sans-serif;
     background: linear-gradient(180deg, #f5fbff, var(--bg));
@@ -483,9 +485,15 @@
   mascot.onpointermove = (e) => {
     if (!start) return;
     x = e.clientX - start[0]; y = e.clientY - start[1];
+    // ไม่ให้ลากออกนอกขอบซ้าย-ขวาของจอ
+    const r = mascot.getBoundingClientRect();
+    const baseLeft = r.left - (new DOMMatrix(getComputedStyle(mascot).transform).m41);
+    x = Math.min(Math.max(x, -baseLeft), document.documentElement.clientWidth - r.width - baseLeft);
     mascot.style.transform = `translate(${x}px, ${y}px)`;
   };
   mascot.onpointerup = mascot.onpointercancel = () => { start = null; };
+  // กันการซูมด้วยสองนิ้วบน iPhone/iPad
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
   window.addEventListener('hashchange', show);
   show();
 </script>
