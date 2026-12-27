@@ -2841,9 +2841,33 @@
                         input.value = '';
                         out.textContent = '✅ ตรวจสลิปผ่าน\nชื่อผู้โอน: ' + d.senderName + '\nเลขบัญชี: ' + d.senderAccount + '\nจำนวนเงิน: ' + d.amount + ' บาท\nได้รับ: ' + points + ' พ้อย';
                     })
-                    .catch(function () { out.textContent = 'เชื่อมต่อระบบตรวจสลิปไม่ได้ กรุณาติดต่อร้าน'; })
+                    .catch(function () { return sendSlipToAdmin(s, input, out); })
                     .then(function () { slipBtn.disabled = false; });
             });
+
+            // สำรอง: ตรวจอัตโนมัติไม่ได้ ส่งรูปสลิปให้แอดมินตรวจเอง (ยังไม่เติมพ้อย)
+            function sendSlipToAdmin(s, input, out) {
+                var file = input.files[0];
+                var fail = 'ส่งสลิปไม่สำเร็จ ไม่ต้องโอนซ้ำ กรุณาส่งรูปสลิปให้ร้านทาง LINE https://lin.ee/qmkxwPn';
+                if (!file) { out.textContent = fail; return; }
+                var amount = parseInt(document.getElementById('qrAmount').value, 10) || 0;
+                out.textContent = 'ตรวจอัตโนมัติไม่ได้ กำลังส่งสลิปให้แอดมิน...';
+                var data = new FormData();
+                data.append('payload_json', JSON.stringify({
+                    content: '🧾 สลิปรอตรวจเอง (ระบบอัตโนมัติเชื่อมต่อไม่ได้)\nสมาชิก: ' + s.name + ' (' + s.email + ')\nยอดที่ลูกค้ากรอก: ' + (amount || 'ไม่ได้กรอก') + ' บาท\n⚠️ ตรวจยอดเข้าบัญชีจริง และเช็กว่าสลิปนี้ยังไม่เคยเติม',
+                    allowed_mentions: { parse: [] }
+                }));
+                data.append('files[0]', file);
+                return fetch(TOPUP_WEBHOOK_URL, { method: 'POST', body: data })
+                    .then(function (r) {
+                        if (!r.ok) { throw new Error(); }
+                        recordTopup({ name: s.name, email: s.email, channel: 'สลิปพร้อมเพย์ (รอแอดมินตรวจ)', amount: amount, detail: file.name });
+                        input.value = '';
+                        window.mkTopup.open();
+                        out.textContent = '📨 ส่งสลิปให้แอดมินแล้ว ยังไม่ได้เติมพ้อย ไม่ต้องโอนซ้ำ\nกรุณาทักร้านทาง LINE https://lin.ee/qmkxwPn';
+                    })
+                    .catch(function () { out.textContent = fail; });
+            }
 
             function fnv1a64Hex(s) {
                 var h = 14695981039346656037n;
