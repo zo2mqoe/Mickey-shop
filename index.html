@@ -3175,14 +3175,13 @@
     <img id="shImg" alt="">
     <div class="sh-head"><h3 id="shName"></h3><span id="shPrice"></span></div>
     <h4>🩵 สั่งซื้อง่าย ๆ เพียง 3 ขั้นตอน</h4>
-    <ol><li>กรอกชื่อผู้ใช้ให้ถูกต้อง</li><li>กดตกลง แล้วเลือกจ่ายผ่านธนาคารหรือทรูมันนี่</li><li>ทักแชท <a href="https://lin.ee/qmkxwPn" target="_blank" rel="noopener">LINE ของร้าน</a> เพื่อรับของ</li></ol>
+    <ol><li>กรอกชื่อ @Roblox</li><li>กดตกลง แล้วเลือกจ่ายผ่านธนาคารหรือทรูมันนี่</li><li>ทักแชท <a href="https://lin.ee/qmkxwPn" target="_blank" rel="noopener">LINE ของร้าน</a> เพื่อรับของ</li></ol>
   </div>
   <form id="shForm">
     <h4>กรอกข้อมูลของคุณ</h4>
     <button type="button" class="guide-help" data-guide="buy">❓ น้องเมฆสอนกรอก</button>
     <p id="shTest"></p>
     <input name="contact" maxlength="100" required>
-    <p>ห้ามกรอกรหัสผ่านในช่องนี้</p>
     <button type="submit" class="sh-buy" id="shNext">ตกลง</button>
     <div id="shPay" hidden>
       <h4>เลือกช่องทางชำระเงิน <span id="shAmt"></span></h4>
@@ -3376,12 +3375,12 @@
     $('shImg').src=document.querySelectorAll('#viewProducts .product-card img')[group].src;
     $('shTest').textContent='ราคา '+p.price.toLocaleString()+' บาท';
     resetPay();
-    form.contact.placeholder=p.cat==='ตกแต่ง Discord'?'ชื่อ Discord + ชื่อกรอบ เช่น mickeyshop, กรอบดอกไม้':p.cat==='Discord Nitro'?'ชื่อผู้ใช้ Discord เช่น mickeyshop':'ชื่อผู้ใช้ Roblox เช่น @mickeyshop';
+    form.contact.placeholder=p.cat==='ตกแต่ง Discord'?'ชื่อ Discord + ชื่อกรอบ เช่น mickeyshop, กรอบดอกไม้':p.cat==='Discord Nitro'?'ชื่อผู้ใช้ Discord เช่น mickeyshop':'ชื่อ @Roblox เเละ รหัสผ่าน';
     var ol=$('shDialog').querySelector('ol');if(!ol.dataset.base)ol.dataset.base=ol.innerHTML;else ol.innerHTML=ol.dataset.base;
     if(p.cat==='Robux ID-PASS'){
       var line=el('a','LINE ของร้าน');line.href='https://lin.ee/qmkxwPn';line.target='_blank';line.rel='noopener';
       var last=el('li','ทักแชท ');last.append(line,' พร้อมหลักฐานเพื่อบอกแอดมิน!!');
-      $('shDialog').querySelector('ol').replaceChildren(el('li','กรอกชื่อผู้ใช้ Roblox (ส่งรหัสผ่านให้แอดมินในแชทร้าน ไม่ต้องกรอกในเว็บ)'),el('li','กดตกลง แล้วเลือกจ่ายผ่านธนาคารหรือทรูมันนี่'),last);
+      $('shDialog').querySelector('ol').replaceChildren(el('li','กรอก @Roblox เเละ รหัสผ่าน'),el('li','กดตกลง แล้วเลือกจ่ายผ่านธนาคารหรือทรูมันนี่'),last);
     }
     $('shDialog').showModal(); $('shDialog').scrollTop=0;
   }
@@ -3588,13 +3587,13 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
     username:['🛒 ซื้อ Robux แบบชื่อผู้ใช้',[
       'ไปที่หน้าสินค้า แล้วเลือกหมวด Robux Username',
       'เลือกแพ็กเกจที่ต้องการ แล้วกด “ซื้อสินค้า” ดูราคาให้ดีนะ',
-      'กรอกชื่อผู้ใช้ Roblox (ชื่อหลัง @) เช่น mickeyshop แล้วกด “ตกลง”\nไม่ต้องใส่รหัสผ่าน',
+      'กรอก @Roblox แล้วกด “ตกลง',
       'เลือกช่องทาง ธนาคาร หรือ ทรูมันนี่',
       'ธนาคาร: โอนแล้วแนบสลิป / ทรูมันนี่: วางลิงก์ซอง\nรอจนขึ้นว่าส่งคำสั่งซื้อแล้ว จากนั้นทักแชท LINE ของร้าน']],
     idpass:['🔑 ซื้อ Robux แบบ ID-PASS',[
       'ไปที่หน้าสินค้า แล้วเลือกหมวด Robux ID-Pass',
       'เลือกแพ็กเกจที่ต้องการ แล้วกด “ซื้อสินค้า”',
-      'กรอกชื่อผู้ใช้ Roblox เท่านั้น แล้วกด “ตกลง”\nห้ามกรอกรหัสผ่านในเว็บ',
+      'กรอก @username เเละ รหัสผ่าน',
       'เลือกธนาคาร (แนบสลิป) หรือ ทรูมันนี่ (วางลิงก์ซอง)',
       'ทักแชท LINE ของร้านพร้อมหลักฐาน แล้วส่งรหัสผ่านให้แอดมินในแชทร้าน']]
   };
