@@ -2949,6 +2949,12 @@
 .sh-buy{width:100%;border:0;border-radius:999px;padding:12px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--deep-blue),var(--sky-blue));cursor:pointer}
 .sh-orders{max-width:700px;margin:0 auto;padding:0 20px 50px;text-align:center}
 .sh-orders div{background:#fff;border-radius:14px;padding:10px;margin-top:8px}
+.sh-orders .sh-order{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border-left:6px solid}
+.sh-order small{display:block;color:#777}
+.sh-status{flex:none;border-radius:20px;padding:4px 12px;font-weight:700}
+.sh-wait{border-color:#f5c400!important}.sh-wait .sh-status{background:#ffe566;color:#5c4700}
+.sh-done{border-color:#22a455!important}.sh-done .sh-status{background:#22a455;color:#fff}
+.sh-cancel{border-color:#e03131!important}.sh-cancel .sh-status{background:#e03131;color:#fff}
 .sh-dialog{border:0;border-radius:22px;padding:24px;width:min(920px,94vw);max-height:92vh;overflow:auto;margin:auto;text-align:center}
 .sh-back{border:0;border-radius:999px;padding:9px 20px;margin-bottom:16px;font:inherit;color:#fff;background:var(--deep-blue);cursor:pointer}
 .sh-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px;align-items:center}
@@ -3023,12 +3029,29 @@
     var clip=$('shClip');clip.href=CLIP_URL||'#shop';
     clip.onclick=CLIP_URL?null:function(e){e.preventDefault();alert('คลิปสอนกำลังจะมาเร็ว ๆ นี้')};
   }
+  // ใส่ URL ของ Worker ที่ตอบสถานะออเดอร์ เช่น https://.../status (ว่างไว้ = ทุกออเดอร์ขึ้น "รอคิว")
+  var STATUS_URL='';
+  var STATUS={queue:['⏳ รอคิว','sh-wait'],sending:['🚚 รอส่ง','sh-wait'],done:['✅ ส่งเสร็จแล้ว','sh-done'],cancel:['❌ แอดมินยกเลิก','sh-cancel']};
   function orders(){
     var list=read('mickeyOrders',[]), box=$('shOrders'); box.replaceChildren();
-    if(!list.length)return;
-    box.append(el('h3','คำสั่งซื้อของฉัน'));
-    list.slice(0,10).forEach(function(o){box.append(el('div',o.name+' — '+o.price+' บาท'))});
+    box.append(el('h3','ประวัติการซื้อของฉัน'));
+    if(!list.length){box.append(el('div','ยังไม่มีประวัติการซื้อ'));return}
+    list.slice(0,20).forEach(function(o){
+      var st=STATUS[o.status]||STATUS.queue, row=el('div','','sh-order '+st[1]), info=el('span','');
+      info.append(el('b',o.name),el('small',o.price+' บาท'+(o.time?' · '+new Date(o.time).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}):'')));
+      row.append(info,el('span',st[0],'sh-status'));
+      box.append(row);
+    });
   }
+  function refresh(){
+    var ids=read('mickeyOrders',[]).slice(0,20).map(function(o){return o.id}).filter(Boolean);
+    if(!STATUS_URL||!ids.length||$('viewShop').hidden)return;
+    fetch(STATUS_URL+'?ids='+ids.join(','),{cache:'no-store'})
+      .then(function(r){if(!r.ok)throw 0;return r.json()})
+      .then(function(d){var l=read('mickeyOrders',[]);l.forEach(function(o){if(d[o.id])o.status=d[o.id]});save(l);orders()})
+      .catch(function(){});
+  }
+  setInterval(refresh,30000);
   function open(p){
     selected=p; form.reset(); $('shMsg').textContent='';
     $('shName').textContent=p.name; $('shPrice').textContent=p.price.toLocaleString()+' บาท';
@@ -3053,7 +3076,7 @@
     var got=null;
     var pay=REDEEM_URL&&!TEST_MODE?fetch(REDEEM_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({link:form.voucher.value})})
       .then(function(r){return r.json()}).then(function(d){if(d.status!=='success')throw new Error(d.message);got=d.amount}):Promise.resolve();
-    pay.then(function(){return fetch(WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    pay.then(function(){return fetch(WEBHOOK+'?wait=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       username:'Mickey ออเดอร์มา',allowed_mentions:{parse:[]},
       embeds:[{title:'🛒 มีคำสั่งซื้อใหม่',color:0x38a9f0,timestamp:new Date().toISOString(),fields:[
         {name:'สินค้า',value:item.name},
@@ -3062,7 +3085,8 @@
         {name:'สมาชิก',value:who?who.name+' ('+who.email+')':'ไม่ได้เข้าสู่ระบบ'},
         {name:'ลิงก์ซอง TrueMoney',value:form.voucher.value},
         {name:'ยอดที่ระบบรับได้',value:got===null?'ยังไม่ได้รับซอง (แอดมินรับเอง)':got+' บาท'+(got<item.price?' ⚠️ ยอดไม่พอ':'')}]}]})})})
-    .then(function(r){if(!r.ok)throw 0;var l=read('mickeyOrders',[]);l.unshift({name:item.name,price:item.price});save(l);orders();$('shMsg').textContent=got!==null&&got<item.price?'รับซองแล้ว '+got+' บาท แต่ยอดไม่พอ กรุณาติดต่อร้านทาง LINE':'ส่งคำสั่งซื้อแล้วค้าบ 🩵';form.reset()})
+    .then(function(r){if(!r.ok)throw 0;return r.json().catch(function(){return {}})})
+    .then(function(m){var l=read('mickeyOrders',[]);l.unshift({id:m.id,name:item.name,price:item.price,time:Date.now(),status:'queue'});save(l);orders();$('shMsg').textContent=got!==null&&got<item.price?'รับซองแล้ว '+got+' บาท แต่ยอดไม่พอ กรุณาติดต่อร้านทาง LINE':'ส่งคำสั่งซื้อแล้วค้าบ 🩵';form.reset()})
     .catch(function(err){$('shMsg').textContent=got!==null?'รับเงินแล้วแต่ส่งคำสั่งซื้อไม่สำเร็จ ห้ามส่งซองใหม่ กรุณาติดต่อร้านทาง LINE':(err&&err.message)||'ส่งไม่สำเร็จ กรุณาติดต่อร้านทาง LINE'})
     .then(function(){btn.disabled=false});
   };
@@ -3075,10 +3099,18 @@
   function route(){
     var on=location.hash==='#shop';
     $('viewShop').hidden=!on;
-    if(on){$('viewHome').hidden=true;$('viewProducts').hidden=true;window.scrollTo(0,0);orders()}
+    if(on){$('viewHome').hidden=true;$('viewProducts').hidden=true;window.scrollTo(0,0);orders();refresh()}
   }
   addEventListener('hashchange',route); render(); route();
 })();
+</script>
+<script>
+// กันคลิกขวาและปุ่มลัดดูโค้ด (กันได้แค่ผู้ใช้ทั่วไป)
+document.addEventListener('contextmenu',function(e){if(!e.target.closest('input,textarea'))e.preventDefault()});
+document.addEventListener('keydown',function(e){
+  var k=e.code, mod=e.ctrlKey||e.metaKey;
+  if(k==='F12'||(mod&&(e.shiftKey||e.altKey)&&/^Key[IJC]$/.test(k))||(mod&&/^Key[US]$/.test(k)))e.preventDefault();
+});
 </script>
 </body>
 </html>
