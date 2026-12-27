@@ -98,6 +98,11 @@
   dialog::backdrop { background: rgba(23,64,94,.45); }
   .pay { white-space: pre-line; background: var(--bg); padding: 10px; border-radius: 10px; margin: 10px 0; }
   .cancel { margin-top: 8px; background: #8aa5b8; }
+  .order { text-align: left; }
+  .order .icon, .order h3 { text-align: center; }
+  .order dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 10px; }
+  .order dt { color: var(--muted); }
+  .order dd { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -360,20 +365,35 @@
   $('orderForm').onsubmit = (e) => {
     e.preventDefault();
     const all = read('orders') || [];
-    all.unshift({ user: read('current'), name: selected.name, price: selected.price, contact: e.target.contact.value });
+    all.unshift({ user: read('current'), name: selected.name, price: selected.price, contact: e.target.contact.value,
+      no: all.length + 1, created: Date.now() });
     write('orders', all);
     $('order').close();
     location.hash = '#orders';
   };
+  function orderCard(o, rows) {
+    const card = document.createElement('div');
+    card.className = 'item order';
+    const add = (parent, tag, text) => { const el = document.createElement(tag); el.textContent = text; parent.append(el); return el; };
+    add(card, 'div', o.icon || '📦').className = 'icon';
+    add(card, 'h3', o.title);
+    const list = add(card, 'dl', '');
+    for (const [label, value] of rows) if (value) { add(list, 'dt', label); add(list, 'dd', value); }
+    return card;
+  }
   function showOrders() {
     const mine = (read('orders') || []).filter((o) => o.user === read('current'));
     $('myOrders').replaceChildren(...mine.map((o) => {
-      const card = document.createElement('div');
-      card.className = 'item';
-      for (const text of [o.name, o.price + ' บาท', o.contact, 'สถานะ: รอตรวจสอบ (จำลอง)']) {
-        const el = document.createElement('p'); el.textContent = text; card.append(el);
-      }
-      return card;
+      const p = products.find((x) => x.name === o.name) || {};
+      return orderCard({ icon: p.icon, title: o.name }, [
+        ['เลขที่', o.no && '#' + o.no],
+        ['หมวด', p.cat],
+        ['รายละเอียด', p.detail],
+        ['ราคา', o.price + ' บาท'],
+        ['ชื่อในเกม/ติดต่อ', o.contact],
+        ['วันที่สั่ง', o.created && new Date(o.created).toLocaleString('th-TH')],
+        ['สถานะ', 'รอตรวจสอบ (จำลอง)'],
+      ]);
     }));
   }
   window.addEventListener('hashchange', show);
