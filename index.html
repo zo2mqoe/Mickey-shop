@@ -1639,6 +1639,7 @@
 .mk-acc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;background:#F0F9FF;border:1px solid #BAE6FD}
 .mk-acc b{font-size:20px;letter-spacing:1px}
 .mk-acc button{border:0;border-radius:99px;padding:7px 14px;background:#0284C7;color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.mk-bank{margin-top:8px}.mk-acc.mk-bank b{font-size:18px}
 .mk-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mk-quick button{padding:9px 0;border-radius:12px;border:1px solid #BAE6FD;background:#F0F9FF;color:#0369A1;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .mk-quick button.on{background:#0284C7;color:#fff}
@@ -1978,6 +1979,9 @@
           <button type="button" class="guide-help" data-guide="slip">❓ สอนเติมพร้อมเพย์</button>
           <div class="mk-label">1. โอนเข้าพร้อมเพย์ร้าน</div>
           <div class="mk-acc"><b>099-748-2415</b><button type="button" id="copyPP">คัดลอก</button></div>
+          <div class="mk-label">หรือโอนเข้าบัญชีธนาคาร</div>
+          <div class="mk-acc mk-bank"><div><small>กรุงไทย · ชื่อบัญชี ทนุธรรม</small><b>512-3-14393-9</b></div><button type="button" data-copy="5123143939">คัดลอก</button></div>
+          <div class="mk-acc mk-bank"><div><small>กรุงศรี · ชื่อบัญชี ทนุธรรม</small><b>422-4-72161-1</b></div><button type="button" data-copy="4224721611">คัดลอก</button></div>
           <div class="mk-label">เลือกยอดเงินด่วน (บาท)</div>
           <div class="mk-quick">
             <button type="button" data-amount="50">฿50</button><button type="button" data-amount="100">฿100</button><button type="button" data-amount="300">฿300</button>
@@ -3146,6 +3150,11 @@
     if(img.src)URL.revokeObjectURL(img.src);
     if(f){img.src=URL.createObjectURL(f);img.hidden=false}else{img.removeAttribute('src');img.hidden=true}
   }
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.onclick=function(){
+      navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent='คัดลอกแล้ว ✓';setTimeout(function(){b.textContent='คัดลอก'},2000)},function(){b.textContent='คัดลอกไม่ได้'});
+    };
+  });
   document.querySelectorAll('.mk-quick button').forEach(function(b){
     b.onclick=function(){$('qrAmount').value=b.dataset.amount;highlight();$('makeQr').click()};
   });
@@ -3450,6 +3459,7 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
 @keyframes guideFloat{50%{transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){.guide-fab svg{animation:none}}
 .guide{margin:auto;border:3px solid #BFE3FF;border-radius:28px;padding:18px;width:min(420px,92vw);max-height:88vh;overflow:auto;color:#1E293B;background:linear-gradient(180deg,#F4FAFF,#FFF5FA);text-align:left}
+@media(max-width:640px){.guide-fab{right:2px;bottom:14px}.guide-fab svg{width:46px;height:40px}.guide-fab span{display:none}}
 .guide::backdrop{background:rgba(15,50,90,.5)}
 .guide [hidden]{display:none!important}
 .guide button{font:inherit;cursor:pointer}
@@ -3479,7 +3489,7 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
     slip:['📱 เติมเงินด้วยพร้อมเพย์',[
       'เข้าสู่ระบบ → กดปุ่มชื่อของเรา → เลือก “เติมเงิน”',
       'เลือกยอดเงินด่วน หรือพิมพ์ยอดเอง แล้วสร้าง QR',
-      'สแกน QR ด้วยแอปธนาคาร หรือโอนเข้าพร้อมเพย์ 099-748-2415\nตรวจชื่อผู้รับก่อนโอนทุกครั้ง',
+      'สแกน QR หรือโอนเข้าบัญชีใดบัญชีหนึ่ง\nพร้อมเพย์ 099-748-2415\nกรุงไทย 512-3-14393-9\nกรุงศรี 422-4-72161-1\nตรวจชื่อผู้รับก่อนโอนทุกครั้ง',
       'เลือกรูปสลิปเต็มใบที่เห็น QR บนสลิปชัด ๆ',
       'กด “ตรวจสลิปและรับพ้อย” แล้วรอผล 1 บาท = 1 พ้อย']],
     username:['🛒 ซื้อ Robux แบบชื่อผู้ใช้',[
