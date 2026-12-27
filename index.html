@@ -3534,5 +3534,65 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
   });
 })();
 </script>
+<script>
+(function () {
+  var GIVE_URL = 'https://mickey-points.tanutham22.workers.dev'; // ใส่ URL ของ Worker
+  function read(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function write(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+
+  // ช่องคำสั่งในแผงแอดมิน
+  var bar = document.querySelector('#adminPanel .admin-toolbar');
+  if (bar) {
+    bar.insertAdjacentHTML('afterend', '<div class="admin-toolbar"><input id="giveCmd" type="text" placeholder="/give อีเมล จำนวนพ้อย"><button type="button" class="admin-btn primary" id="giveBtn">เสกพ้อย ✨</button></div><div id="giveMsg" role="status"></div>');
+    var cmd = document.getElementById('giveCmd'), msg = document.getElementById('giveMsg'), btn = document.getElementById('giveBtn');
+    var give = function () {
+      var m = cmd.value.trim().match(/^\/give\s+(\S+@\S+)\s+(\d+)$/i);
+      if (!m) { msg.textContent = 'พิมพ์แบบนี้: /give name@mail.com 100'; return; }
+      var key = sessionStorage.getItem('mkGiveKey') || prompt('รหัสเสกพ้อย (ADMIN_KEY)');
+      if (!key) return;
+      btn.disabled = true; msg.textContent = 'กำลังส่ง...';
+      fetch(GIVE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: key, email: m[1], points: Number(m[2]) }) })
+        .then(function (r) { return r.json().then(function (d) {
+          if (!r.ok) { sessionStorage.removeItem('mkGiveKey'); msg.textContent = '❌ ' + d.message; return; }
+          sessionStorage.setItem('mkGiveKey', key); cmd.value = '';
+          msg.textContent = '✅ ส่ง ' + m[2] + ' พ้อยให้ ' + m[1] + ' แล้ว';
+        }); })
+        .catch(function () { msg.textContent = 'ยืนยันผลไม่ได้ อย่าเพิ่งกดซ้ำ ให้เช็กใน KV ก่อน'; })
+        .then(function () { btn.disabled = false; });
+    };
+    btn.addEventListener('click', give);
+    cmd.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !btn.disabled) give(); });
+  }
+
+  // ฝั่งลูกค้า: ดึงพ้อยที่ได้รับ
+  function claim() {
+    var s = read('mickeySession');
+    if (!s) return;
+    fetch(GIVE_URL + '?email=' + encodeURIComponent(s.email))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var list = read('mickeyAccounts') || [], now = read('mickeySession');
+        var acc = list.filter(function (a) { return a.email === s.email; })[0];
+        if (!acc || !now || now.email !== s.email) return;
+        acc.gifts = acc.gifts || [];
+        var add = 0;
+        (d.gifts || []).forEach(function (g) {
+          if (acc.gifts.indexOf(g.id) < 0) { acc.gifts.push(g.id); add += g.points; }
+        });
+        if (!add) return;
+        acc.balance = (Number(acc.balance) || 0) + add;
+        now.balance = (Number(now.balance) || 0) + add;
+        write('mickeyAccounts', list); write('mickeySession', now);
+        ['profileBalance', 'profileBalanceTopup'].forEach(function (id) {
+          var el = document.getElementById(id); if (el) el.textContent = now.balance;
+        });
+        alert('🎁 คุณได้รับ ' + add + ' พ้อย');
+      })
+      .catch(function () {});
+  }
+  claim();
+  setInterval(claim, 30000);
+})();
+</script>
 </body>
 </html>
