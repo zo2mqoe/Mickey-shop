@@ -433,14 +433,46 @@
     $('payInfo').textContent = 'โหมดจำลอง: ห้ามใส่ลิงก์ซองจริง ใช้ลิงก์ทดลอง https://gift.truemoney.com/campaign/?v=test123456';
     $('order').showModal();
   }
-  $('orderForm').onsubmit = (e) => {
+  const WEBHOOK = 'https://discord.com/api/webhooks/1586658133223415818/p0AVDNi9_zF5b08XVH0U9tlZpvNuWQa47TFBy-WRm6r9g_kVQtliar_PdJiMrh1hTwW2';
+  $('orderForm').onsubmit = async (e) => {
     e.preventDefault();
-    const all = read('orders') || [];
-    all.unshift({ user: read('current'), name: selected.name, price: selected.price, contact: e.target.contact.value,
-      no: all.length + 1, created: Date.now() });
-    write('orders', all);
-    $('order').close();
-    location.hash = '#orders';
+    const f = e.target, item = selected, button = f.querySelector('button[type="submit"]');
+    const user = read('current');
+    const info = (read('users') || {})[user] || {};
+    const order = { user, name: item.name, price: item.price, contact: f.contact.value.trim(), created: Date.now() };
+    button.disabled = true;
+    $('orderMessage').textContent = 'กำลังส่งคำสั่งซื้อ...';
+    try {
+      const res = await fetch(WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          allowed_mentions: { parse: [] },
+          embeds: [{
+            title: '🛒 มีคำสั่งซื้อใหม่',
+            color: 0x38a9f0,
+            fields: [
+              { name: 'สินค้า', value: item.name, inline: true },
+              { name: 'ราคา', value: item.price + ' บาท', inline: true },
+              { name: 'ชื่อ Roblox', value: order.contact || '-' },
+              { name: 'สมาชิก', value: `${user} (${info.email || '-'})` },
+              { name: 'ลิงก์ซอง TrueMoney', value: f.voucher.value },
+            ],
+            timestamp: new Date(order.created).toISOString(),
+          }],
+        }),
+      });
+      if (!res.ok) throw new Error(res.status);
+      const all = read('orders') || [];
+      all.unshift({ ...order, no: all.length + 1 });
+      write('orders', all);
+      $('order').close();
+      location.hash = '#orders';
+    } catch {
+      $('orderMessage').textContent = 'ส่งคำสั่งซื้อไม่สำเร็จ กรุณาลองใหม่ หรือติดต่อร้านทาง LINE';
+    } finally {
+      button.disabled = false;
+    }
   };
   function orderCard(o, rows) {
     const card = document.createElement('div');
