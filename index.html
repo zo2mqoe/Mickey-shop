@@ -1892,15 +1892,15 @@
                         <span class="channel-icon">🧧</span>
                         <span class="channel-text">
                             <span class="channel-name">ซองอั่งเปา</span>
-                            <span class="channel-sub">TrueMoney Wallet</span>
+                            <span class="channel-sub">วางลิงก์ซอง · ⚡ อัตโนมัติ</span>
                         </span>
                         <span class="channel-chevron">›</span>
                     </button>
                     <button type="button" class="channel-row" id="channelQr">
                         <span class="channel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v6M14 20h6"/></svg></span>
                         <span class="channel-text">
-                            <span class="channel-name">สลิป QR Code</span>
-                            <span class="channel-sub">โอนผ่านธนาคาร</span>
+                            <span class="channel-name">โอนเงินพร้อมเพย์</span>
+                            <span class="channel-sub">แนบสลิป · ⚡ ตรวจอัตโนมัติ</span>
                         </span>
                         <span class="channel-chevron">›</span>
                     </button>
@@ -1914,11 +1914,14 @@
                             <div class="packet-sub">วางลิงก์ซองอั่งเปาที่รับเงินเข้ามาได้เลย</div>
                         </div>
                     </div>
+                    <div class="tp-step"><i>1</i>สร้างซองในแอป TrueMoney</div>
+                    <div class="tp-box">ส่งซองของขวัญ → แบ่งเงินเท่ากัน 1 คน → ใส่ยอด → คัดลอกลิงก์<br>1 บาท = 1 พ้อย ระบบอ่านยอดจากซองให้เอง</div>
+                    <div class="tp-step"><i>2</i>วางลิงก์ซอง</div>
                     <label for="packetLink">ลิงก์ซองอั่งเปา</label>
                     <input id="packetLink" type="url" placeholder="วางลิงก์ซองอั่งเปาที่นี่...">
                     <p class="packet-hint">ตัวอย่าง: https://gift.truemoney.com/campaign/?v=...</p>
-                    <label for="topupAmount">จำนวนเงิน (บาท)</label>
-                    <input id="topupAmount" type="number" min="1" inputmode="numeric" placeholder="เช่น 200">
+                    <label hidden for="topupAmount">จำนวนเงิน (บาท)</label>
+                    <input hidden id="topupAmount" type="number" min="1" inputmode="numeric" placeholder="เช่น 200">
                     <button type="button" class="channel-submit" id="sendEnvelope">ยืนยันการเติมเงิน 🧧</button>
                 </div>
                 <div class="packet-panel" id="qrPanel" hidden>
@@ -1929,6 +1932,8 @@
                             <div class="packet-sub">เบอร์พร้อมเพย์ 0997482415</div>
                         </div>
                     </div>
+                    <div class="tp-step"><i>1</i>โอนเข้าพร้อมเพย์ร้าน</div>
+                    <div class="tp-box tp-acc"><b>099-748-2415</b><button type="button" id="copyPP">คัดลอก</button></div>
                     <label for="qrAmount">จำนวนเงิน (บาท)</label>
                     <input id="qrAmount" type="number" min="1" inputmode="numeric" placeholder="เช่น 200">
                     <button type="button" class="channel-submit" id="makeQr">สร้าง QR สำหรับสแกนชำระเงิน</button>
@@ -1938,7 +1943,8 @@
                         <div class="qr-hint">สแกนด้วยแอปธนาคารหรือพร้อมเพย์ ที่เบอร์ 0997482415</div>
                         <button type="button" class="channel-submit qr-paid" id="qrPaid" hidden>จ่ายสำเร็จแล้ว ✅</button>
                     </div>
-                    <label for="slipFile">แนบสลิปหลังโอน (ได้พ้อยตามยอดในสลิป)</label>
+                    <div class="tp-step"><i>2</i>แนบสลิปการโอน</div>
+                    <label for="slipFile">ใช้สลิปเต็มใบที่เห็น QR ชัด · 1 บาท = 1 พ้อย</label>
                     <input id="slipFile" type="file" accept="image/*">
                     <button type="button" class="channel-submit" id="sendSlip">ตรวจสลิปและรับพ้อย</button>
                     <div id="slipResult" style="white-space:pre-line;margin-top:8px"></div>
@@ -2618,16 +2624,22 @@
 
             sendEnvelope.addEventListener('click', function () {
                 var s = getSession();
-                if (!s) { channelMsg.textContent = 'กรอกเข้าสู่ระบบก่อนนะค้าบ'; return; }
+                if (!s) { channelMsg.textContent = 'กรุณาเข้าสู่ระบบก่อนนะค้าบ'; return; }
                 var link = packetLink.value.trim();
-                var amount = parseInt(topupAmount.value, 10);
-                if (!amount || amount <= 0) { channelMsg.textContent = 'กรอกจำนวนเงินให้ถูกต้องนะค้าบ'; return; }
-                if (!/^https?:\/\//i.test(link)) { channelMsg.textContent = 'วางลิงก์ซองอั่งเปาให้ครบถ้วนนะค้าบ'; return; }
-                notifyTopup(s.name, s.email, selectedChannelLabel, amount, link);
-                recordTopup({ name: s.name, email: s.email, channel: selectedChannelLabel, amount: amount, detail: link });
-                channelMsg.textContent = 'ยืนยันแล้ว 🧧 ส่งข้อมูลให้แอดมินตรวจสอบ กรุณารอสักครู่';
-                topupAmount.value = '';
-                packetLink.value = '';
+                if (!/^https:\/\/gift\.truemoney\.com\//i.test(link)) { channelMsg.textContent = 'วางลิงก์ซองอั่งเปาให้ครบถ้วนนะค้าบ'; return; }
+                sendEnvelope.disabled = true;
+                channelMsg.textContent = 'กำลังรับซอง...';
+                fetch('https://mickey-redeem.chgvg22.workers.dev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ link: link }) })
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) {
+                        if (d.status !== 'success') { channelMsg.textContent = '❌ ' + d.message; return; }
+                        packetLink.value = '';
+                        if (!(d.amount > 0)) { channelMsg.textContent = 'รับซองแล้ว แต่อ่านยอดไม่ได้ กรุณาติดต่อร้านทาง LINE'; return; }
+                        var points = creditPoints(s, d.amount, 'ซองอั่งเปา TrueMoney', 'รับซองอัตโนมัติ');
+                        channelMsg.textContent = '✅ รับเงิน ' + d.amount + ' บาท ได้ ' + points + ' พ้อย';
+                    })
+                    .catch(function () { channelMsg.textContent = 'ยืนยันผลไม่ได้ ห้ามส่งซองใหม่ กรุณาติดต่อร้านทาง LINE'; })
+                    .then(function () { sendEnvelope.disabled = false; });
             });
 
             makeQr.addEventListener('click', function () {
@@ -2706,6 +2718,24 @@
                 return changed;
             }
 
+            function creditPoints(s, amount, channel, detail) {
+                var points = Math.floor(amount);
+                var list = getAccounts();
+                list.forEach(function (a) { if (a.email === s.email) { a.balance = (Number(a.balance) || 0) + points; } });
+                saveAccounts(list);
+                var now = getSession() || s;
+                now.balance += points;
+                setSession(now);
+                document.getElementById('profileBalance').textContent = now.balance;
+                document.getElementById('profileBalanceTopup').textContent = now.balance;
+                recordTopup({ name: s.name, email: s.email, channel: channel, amount: amount, detail: detail, status: 'done' });
+                return points;
+            }
+            document.getElementById('copyPP').addEventListener('click', function () {
+                var btn = this;
+                navigator.clipboard.writeText('0997482415').then(function () { btn.textContent = 'คัดลอกแล้ว ✓'; });
+            });
+
             // ตรวจสลิปผ่าน Worker แล้วเติมพ้อยตามยอด (1 บาท = 1 พ้อย)
             var SLIP_URL = 'https://mickey-slip.chgvg22.workers.dev';
             var slipBtn = document.getElementById('sendSlip');
@@ -2724,15 +2754,7 @@
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
                         if (d.status !== 'success') { out.textContent = '❌ ' + d.message; return; }
-                        var points = Math.floor(d.amount);
-                        var list = getAccounts();
-                        list.forEach(function (a) { if (a.email === s.email) { a.balance = (Number(a.balance) || 0) + points; } });
-                        saveAccounts(list);
-                        s.balance += points;
-                        setSession(s);
-                        document.getElementById('profileBalance').textContent = s.balance;
-                        document.getElementById('profileBalanceTopup').textContent = s.balance;
-                        recordTopup({ name: s.name, email: s.email, channel: 'สลิปพร้อมเพย์', amount: d.amount, detail: d.ref, status: 'done' });
+                        var points = creditPoints(s, d.amount, 'สลิปพร้อมเพย์', d.ref);
                         input.value = '';
                         out.textContent = '✅ ตรวจสลิปผ่าน\nชื่อผู้โอน: ' + d.senderName + '\nเลขบัญชี: ' + d.senderAccount + '\nจำนวนเงิน: ' + d.amount + ' บาท\nได้รับ: ' + points + ' พ้อย';
                     })
@@ -3147,7 +3169,7 @@
     var map={pending:['⏳ รอตรวจสอบ','sh-wait'],done:['✅ สำเร็จ','sh-done'],cancel:['❌ แอดมินยกเลิก','sh-cancel']};
     list.slice(0,20).forEach(function(t){
       var st=map[t.status]||map.pending, row=el('div','','sh-order '+st[1]), info=el('span','');
-      info.append(el('b',t.amount+' บาท'),el('small',t.channel+' · '+new Date(t.at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})));
+      info.append(el('b','฿'+t.amount+(t.status==='done'?' → +'+Math.floor(t.amount)+' พ้อย':'')),el('small',t.channel+' · '+new Date(t.at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})));
       row.append(info,el('span',st[0],'sh-status'));
       box.append(row);
     });
@@ -3248,6 +3270,13 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
 @keyframes backFlow{to{background-position:-300% 0}}
 @keyframes backNudge{50%{transform:translateX(-3px)}}
 @media (prefers-reduced-motion:reduce){html body .back-home-btn,html body .sub-back,html body .channel-back,html body .sh-back,html body .back-home-btn::before,html body .sub-back::before,html body .channel-back::before,html body .sh-back::before{animation:none}}
+</style>
+<style>
+.tp-step{display:flex;align-items:center;gap:10px;font-weight:700;color:#1E6FB8;margin:16px 0 8px;text-align:left}
+.tp-step i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#FF9EC4,#73C2FB)}
+.tp-box{background:#F2F9FF;border:1px solid #BFE3FF;border-radius:16px;padding:14px;margin-bottom:10px;color:#335;font-size:14px;line-height:1.7;text-align:left}
+.tp-acc{display:flex;justify-content:space-between;align-items:center}.tp-acc b{font-size:24px;letter-spacing:1px}
+.tp-acc button{border:0;border-radius:999px;padding:8px 18px;background:#1E6FB8;color:#fff;font-weight:700;cursor:pointer}
 </style>
 </body>
 </html>
