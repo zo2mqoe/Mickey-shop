@@ -2978,7 +2978,7 @@
 <script>
 (function(){
   // โหมดทดลอง: เปลี่ยนเป็น false เมื่อพร้อมรับเงินจริง
-  var TEST_MODE = true;
+  var TEST_MODE = false;
   var WEBHOOK = 'https://discord.com/api/webhooks/1586658133223415818/p0AVDNi9_zF5b08XVH0U9tlZpvNuWQa47TFBy-WRm6r9g_kVQtliar_PdJiMrh1hTwW2';
   // แก้รายการสินค้าและราคาตรงนี้
   var products = [{"id": 100, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "10 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 5}, {"id": 101, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "20 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 9}, {"id": 102, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "50 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 21}, {"id": 103, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "100 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 39}, {"id": 104, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "120 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 45}, {"id": 105, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "150 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 55}, {"id": 106, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "160 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 59}, {"id": 107, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "200 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 72}, {"id": 108, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "240 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 85}, {"id": 109, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "250 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 89}, {"id": 110, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "280 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 99}, {"id": 111, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "300 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 105}, {"id": 112, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "320 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 112}, {"id": 113, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "350 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 120}, {"id": 114, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "400 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 135}, {"id": 115, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "500 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 155}];
@@ -3100,9 +3100,10 @@
     btn.disabled=true; $('shMsg').textContent='กำลังส่งคำสั่งซื้อ...';
     var label=item.cat==='ตกแต่ง Discord'?'Discord / ของที่ต้องการ':item.cat==='Discord Nitro'?'ชื่อ Discord':'ชื่อ Roblox';
     // ใส่ URL เซิร์ฟเวอร์ที่รัน truemoney.js เช่น https://example.com/redeem (ว่างไว้ = แอดมินรับซองเอง)
-    var REDEEM_URL='';
+    var REDEEM_URL='https://mickey-redeem.chgvg22.workers.dev';
     var got=null;
     var pay=REDEEM_URL&&!TEST_MODE?fetch(REDEEM_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({link:form.voucher.value})})
+      .catch(function(){throw new Error('เชื่อมต่อระบบรับซองไม่ได้ ห้ามส่งซองใหม่ กรุณาติดต่อร้านทาง LINE')})
       .then(function(r){return r.json()}).then(function(d){if(d.status!=='success')throw new Error(d.message);got=d.amount}):Promise.resolve();
     pay.then(function(){return fetch(WEBHOOK+'?wait=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       username:'Mickey ออเดอร์มา',allowed_mentions:{parse:[]},
