@@ -1956,6 +1956,7 @@
         <div><b class="mk-name">Mickey Shop</b> <span class="mk-tag">ระบบเติมเงิน</span><small>ร้านของขวัญสุดน่ารัก • เติมเครดิตไว ปลอดภัย</small></div>
       </div>
       <div class="mk-bar-right">
+        <button type="button" class="mk-pill" style="cursor:pointer;margin-left:auto;margin-right:8px;font:inherit" onclick="document.getElementById('histBuyBtn').click()">🧾 ออเดอร์ของคุณ</button>
         <div class="mk-pill">ยอดคงเหลือ <b><span id="profileBalanceTopup">0</span> พ้อย</b></div>
         <button type="button" class="mk-x" data-back aria-label="ปิด">✕</button>
       </div>
@@ -3303,8 +3304,8 @@
     clip.onclick=CLIP_URL?null:function(e){e.preventDefault();alert('คลิปสอนกำลังจะมาเร็ว ๆ นี้')};
   }
   // ใส่ URL ของ Worker ที่ตอบสถานะออเดอร์ เช่น https://.../status (ว่างไว้ = ทุกออเดอร์ขึ้น "รอคิว")
-  var STATUS_URL='';
-  var STATUS={queue:['⏳ รอคิว','sh-wait'],sending:['🚚 รอส่ง','sh-wait'],done:['✅ ส่งเสร็จแล้ว','sh-done'],cancel:['❌ แอดมินยกเลิก','sh-cancel']};
+  var STATUS_URL='https://mickey-points.tanutham22.workers.dev/status';
+  var STATUS={queue:['⏳ รอคิว','sh-wait'],sending:['🚚 รอส่ง','sh-wait'],done:['✅ เรียบร้อย','sh-done'],cancel:['❌ แอดมินยกเลิก','sh-cancel']};
   function orders(target){
     var list=read('mickeyOrders',[]), box=target||$('shOrders'); box.replaceChildren();
     box.append(el('h3','ประวัติการซื้อของฉัน'));
@@ -3364,7 +3365,7 @@
     var item=selected, btn=form.querySelector('[type=submit]'), who=read('mickeySession',null);
     btn.disabled=true; $('shMsg').textContent='กำลังส่งคำสั่งซื้อ...';
     var label=item.cat==='ตกแต่ง Discord'?'Discord / ของที่ต้องการ':item.cat==='Discord Nitro'?'ชื่อ Discord':'ชื่อ Roblox';
-    var cost=Number(item.price), paid=false;
+    var cost=Number(item.price), paid=false, oid=crypto.randomUUID();
     function move(delta){
       var s=read('mickeySession',null), list=read('mickeyAccounts',[]);
       if(!s||!who||s.email!==who.email)throw new Error('กรุณาเข้าสู่ระบบก่อนสั่งซื้อ');
@@ -3382,7 +3383,7 @@
     });
     pay.then(function(){return fetch(WEBHOOK+'?wait=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       username:'Mickey ออเดอร์มา',allowed_mentions:{parse:[]},
-      embeds:[{title:'🛒 มีคำสั่งซื้อใหม่',color:0x38a9f0,timestamp:new Date().toISOString(),fields:[
+      embeds:[{title:'🛒 มีคำสั่งซื้อใหม่',description:'[✅ ส่งของแล้ว (กดเมื่อส่งเสร็จ)](https://mickey-points.tanutham22.workers.dev/done?id='+oid+')',color:0x38a9f0,timestamp:new Date().toISOString(),fields:[
         {name:'เมลผู้สั่ง',value:who.email},
         {name:label,value:form.contact.value.trim()||'-'},
         {name:'สินค้า',value:item.name},
@@ -3390,7 +3391,7 @@
         {name:'จำนวนพ้อยที่หัก',value:cost+' พ้อย'},
         {name:'พ้อยคงเหลือ',value:(read('mickeySession',{}).balance||0)+' พ้อย'}]}]})})})
     .then(function(r){if(!r.ok)throw 0;return r.json().catch(function(){return {}})})
-    .then(function(m){var l=read('mickeyOrders',[]);l.unshift({id:m.id,name:item.name,price:item.price,time:Date.now(),status:'queue'});save(l);orders();$('shMsg').textContent='หัก '+cost+' พ้อย และส่งคำสั่งซื้อแล้วค้าบ 🩵';form.reset()})
+    .then(function(m){var l=read('mickeyOrders',[]);l.unshift({id:oid,name:item.name,price:item.price,time:Date.now(),status:'queue'});save(l);orders();$('shMsg').textContent='หัก '+cost+' พ้อย และส่งคำสั่งซื้อแล้วค้าบ 🩵';form.reset()})
     .catch(function(err){if(paid){paid=false;try{move(cost)}catch(x){}}$('shMsg').textContent=(err&&err.message)||'ส่งไม่สำเร็จ กรุณาติดต่อร้านทาง LINE'})
     .then(function(){btn.disabled=false});
   };
