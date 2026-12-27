@@ -1598,6 +1598,76 @@
                 padding: 8px 9px;
             }
         }
+
+/* ===== หน้าเติมเงิน (ดีไซน์ Mickey Shop) ===== */
+.mk-page{position:fixed;inset:0;z-index:330;overflow-y:auto;color:#1E293B;text-align:left;background:radial-gradient(circle at 10% 10%,rgba(124,196,250,.28),transparent 42%),radial-gradient(circle at 90% 14%,rgba(255,158,199,.26),transparent 44%),linear-gradient(180deg,#F4FAFF,#FFF7FB 55%,#F8FBFF)}
+.mk-page [hidden],.mk-page[hidden]{display:none!important}
+.mk-page *{box-sizing:border-box}
+.mk-page h2,.mk-page h3,.mk-page p{margin:0;text-align:left}
+.mk-page h2{font-size:24px;margin:8px 0 2px;color:#1E293B}
+.mk-page h3{font-size:16px;color:#1E293B}
+.mk-page small{display:block;font-size:12px;color:#64748B}
+.mk-wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.mk-header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-bottom:1px solid #E0F2FE}
+.mk-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:10px}
+.mk-brand,.mk-bar-right,.mk-head{display:flex;align-items:center;gap:12px}
+.mk-bar-right{flex-wrap:wrap}
+.mk-logo{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#38BDF8,#F472B6);flex:none}
+.mk-logo svg{width:28px;height:28px;fill:#fff}
+.mk-name{font-size:20px;color:#2B8AE2}
+.mk-tag{font-size:11px;padding:2px 8px;border-radius:99px;background:#FCE7F3;color:#DB2777}
+.mk-pill{padding:8px 14px;border-radius:16px;border:1px solid #BAE6FD;background:linear-gradient(90deg,#F0F9FF,#FDF2F8);font-size:13px;color:#64748B}
+.mk-pill b{color:#0369A1;font-size:15px}
+.mk-main{display:grid;gap:20px;padding-top:24px;padding-bottom:90px}
+.mk-card{background:#fff;border:1px solid #E0F2FE;border-radius:24px;padding:20px;box-shadow:0 8px 24px -8px rgba(30,41,59,.1);min-width:0}
+.mk-pink{border-color:#FCE7F3}
+.mk-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.mk-hero p{font-size:14px;color:#64748B}
+.mk-chip{display:inline-block;font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;background:#FDF2F8;color:#DB2777;border:1px solid #FBCFE8}
+.mk-stat{background:#FDF2F8;border:1px solid #FCE7F3;border-radius:16px;padding:10px 18px}
+.mk-stat b{font-size:18px}
+.mk-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start}
+.mk-channels{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;min-width:0}
+.mk-grid aside{display:grid;gap:20px;min-width:0}
+.mk-ico{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:#E0F2FE;color:#0284C7;flex:none}
+.mk-pink .mk-ico{background:#FCE7F3}
+.mk-ico svg{width:24px;height:24px}
+.mk-label,.mk-page label{display:block;font-size:12px;font-weight:700;color:#475569;margin:14px 0 6px}
+.mk-page input[type=number],.mk-page input[type=url]{width:100%;padding:11px 14px;border:1px solid #E2E8F0;border-radius:16px;font:inherit;font-size:16px;color:#1E293B;background:#fff}
+.mk-page input:focus{outline:3px solid #BAE6FD;border-color:#38BDF8}
+.mk-acc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;background:#F0F9FF;border:1px solid #BAE6FD}
+.mk-acc b{font-size:20px;letter-spacing:1px}
+.mk-acc button{border:0;border-radius:99px;padding:7px 14px;background:#0284C7;color:#fff;font:inherit;font-size:12px;cursor:pointer}
+.mk-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mk-quick button{padding:9px 0;border-radius:12px;border:1px solid #BAE6FD;background:#F0F9FF;color:#0369A1;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.mk-quick button.on{background:#0284C7;color:#fff}
+.mk-btn{display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:16px;background:linear-gradient(90deg,#0EA5E9,#0284C7);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.mk-pink .mk-btn{background:linear-gradient(90deg,#EC4899,#FB7185)}
+.mk-btn:disabled{opacity:.55;cursor:wait}
+.mk-qr{text-align:center;margin-top:12px;padding:14px;border-radius:16px;border:1px solid #BAE6FD;background:#F0F9FF}
+.mk-qr .qr-canvas{display:flex;justify-content:center;margin:0 auto}
+.mk-qr .qr-canvas svg{max-width:100%;height:auto}
+.mk-qr-amt{font-weight:700;color:#0369A1;margin-top:6px}
+.mk-page .mk-drop{padding:14px;text-align:center;border:2px dashed #BAE6FD;border-radius:16px;background:#F0F9FF;cursor:pointer;overflow-wrap:anywhere;margin:0}
+#mkSlipImg{display:block;width:100%;max-height:160px;object-fit:contain;margin-top:8px;border-radius:12px}
+#slipResult{white-space:pre-line;margin-top:8px;font-size:13px}
+.mk-note{font-size:13px;line-height:1.7;padding:12px;border-radius:16px;background:#FDF2F8;border:1px solid #FBCFE8}
+.mk-steps{padding-left:20px;margin:10px 0 0;font-size:13px;line-height:1.8;color:#475569}
+.mk-scroll{overflow-x:auto;margin-top:12px}
+.mk-page table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}
+.mk-page th,.mk-page td{padding:10px 12px;text-align:left;border-bottom:1px solid #F1F5F9;color:#1E293B;background:none}
+.mk-page th{background:#F0F9FF;color:#475569;font-size:12px}
+.mk-st{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;background:#FFFBEB;color:#B45309}
+.mk-st.done{background:#ECFDF5;color:#047857}.mk-st.cancel{background:#FFF1F2;color:#BE123C}
+.mk-view{border:1px solid #FBCFE8;background:#fff;color:#DB2777;border-radius:12px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+.mk-toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10;width:max-content;max-width:calc(100% - 32px);padding:12px 18px;border-radius:16px;background:#1E293B;color:#fff;font-size:13px;margin:0}
+.mk-toast:empty{display:none}
+.mk-receipt{margin:auto;border:0;border-radius:24px;padding:24px;width:min(400px,92vw)}
+.mk-receipt::backdrop{background:rgba(15,23,42,.45)}
+.mk-receipt dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:14px 0 0;font-size:13px}
+.mk-receipt dt{color:#64748B}.mk-receipt dd{margin:0;text-align:right;overflow-wrap:anywhere}
+@media(max-width:960px){.mk-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.mk-channels{grid-template-columns:1fr}}
     </style>
     <script src="https://fastly.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
@@ -1867,95 +1937,6 @@
                 <div class="info-line">สมัครเมื่อ: <span id="infoDate">—</span></div>
             </div>
 
-            <div class="profile-sub" id="profileTopup" hidden>
-                <button type="button" class="sub-back" data-back>ย้อนกลับ</button>
-                <h3>เติมเงินเข้าบัญชี</h3>
-                <p class="topup-sub">เลือกช่องทางแล้วแจ้งแอดมินเพื่อเติมเงินได้เลย</p>
-
-                <div class="balance-card topup-balance">
-                    <div class="balance-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="12" rx="2.5"/><path d="M3.5 10h17"/><circle cx="16.5" cy="14.5" r="1.1" fill="currentColor" stroke="none"/></svg>
-                    </div>
-                    <div class="balance-info">
-                        <div class="balance-label">ยอดเงินคงเหลือ</div>
-                        <div class="balance-amount"><span id="profileBalanceTopup">0</span><small>บาท</small></div>
-                    </div>
-                </div>
-
-                <div id="channelList">
-                    <p class="channel-label">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6.5" width="17" height="12" rx="2.5"/><path d="M3.5 10h17"/></svg>
-                        เลือกช่องทางเติมเงิน
-                    </p>
-
-                    <button type="button" class="channel-row" id="channelTrueMoney">
-                        <span class="channel-icon">🧧</span>
-                        <span class="channel-text">
-                            <span class="channel-name">ซองอั่งเปา</span>
-                            <span class="channel-sub">วางลิงก์ซอง · ⚡ อัตโนมัติ</span>
-                        </span>
-                        <span class="channel-chevron">›</span>
-                    </button>
-                    <button type="button" class="channel-row" id="channelQr">
-                        <span class="channel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v6M14 20h6"/></svg></span>
-                        <span class="channel-text">
-                            <span class="channel-name">โอนเงินพร้อมเพย์</span>
-                            <span class="channel-sub">แนบสลิป · ⚡ ตรวจอัตโนมัติ</span>
-                        </span>
-                        <span class="channel-chevron">›</span>
-                    </button>
-                </div>
-                <button type="button" class="channel-back" id="channelBack" hidden>ย้อนกลับ</button>
-                <div class="packet-panel" id="trueMoneyPanel" hidden>
-                    <div class="packet-head">
-                        <span class="packet-icon">🧧</span>
-                        <div>
-                            <div class="packet-title">TrueMoney Wallet ซองอั่งเปา</div>
-                            <div class="packet-sub">วางลิงก์ซองอั่งเปาที่รับเงินเข้ามาได้เลย</div>
-                        </div>
-                    </div>
-                    <div class="tp-step"><i>1</i>สร้างซองในแอป TrueMoney</div>
-                    <div class="tp-box">ส่งซองของขวัญ → แบ่งเงินเท่ากัน 1 คน → ใส่ยอด → คัดลอกลิงก์<br>1 บาท = 1 พ้อย ระบบอ่านยอดจากซองให้เอง</div>
-                    <div class="tp-step"><i>2</i>วางลิงก์ซอง</div>
-                    <label for="packetLink">ลิงก์ซองอั่งเปา</label>
-                    <input id="packetLink" type="url" placeholder="วางลิงก์ซองอั่งเปาที่นี่...">
-                    <p class="packet-hint">ตัวอย่าง: https://gift.truemoney.com/campaign/?v=...</p>
-                    <label hidden for="topupAmount">จำนวนเงิน (บาท)</label>
-                    <input hidden id="topupAmount" type="number" min="1" inputmode="numeric" placeholder="เช่น 200">
-                    <button type="button" class="channel-submit" id="sendEnvelope">ยืนยันการเติมเงิน 🧧</button>
-                </div>
-                <div class="packet-panel" id="qrPanel" hidden>
-                    <div class="packet-head">
-                        <span class="packet-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v6M14 20h6"/></svg></span>
-                        <div>
-                            <div class="packet-title">สลิป QR Code พร้อมเพย์</div>
-                            <div class="packet-sub">เบอร์พร้อมเพย์ 0997482415</div>
-                        </div>
-                    </div>
-                    <div class="tp-step"><i>1</i>โอนเข้าพร้อมเพย์ร้าน</div>
-                    <div class="tp-box tp-acc"><b>099-748-2415</b><button type="button" id="copyPP">คัดลอก</button></div>
-                    <label for="qrAmount">จำนวนเงิน (บาท)</label>
-                    <input id="qrAmount" type="number" min="1" inputmode="numeric" placeholder="เช่น 200">
-                    <button type="button" class="channel-submit" id="makeQr">สร้าง QR สำหรับสแกนชำระเงิน</button>
-                    <div id="qrBox" hidden>
-                        <div class="qr-canvas" id="qrCanvas"></div>
-                        <div class="qr-amount">ยอดเงิน ฿<span id="qrAmountShow">0</span></div>
-                        <div class="qr-hint">สแกนด้วยแอปธนาคารหรือพร้อมเพย์ ที่เบอร์ 0997482415</div>
-                        <button type="button" class="channel-submit qr-paid" id="qrPaid" hidden>จ่ายสำเร็จแล้ว ✅</button>
-                    </div>
-                    <div class="tp-step"><i>2</i>แนบสลิปการโอน</div>
-                    <label for="slipFile">ใช้สลิปเต็มใบที่เห็น QR ชัด · 1 บาท = 1 พ้อย</label>
-                    <input id="slipFile" type="file" accept="image/*">
-                    <button type="button" class="channel-submit" id="sendSlip">ตรวจสลิปและรับพ้อย</button>
-                    <div id="slipResult" style="white-space:pre-line;margin-top:8px"></div>
-                    <div class="qr-success" id="qrSuccess" hidden>
-                        ชำระเงินสำเร็จแล้ว
-                        <span>แอดมินจะตรวจสอบยอดและเติมเงินเข้าบัญชีให้เร็ว ๆ นี้</span>
-                    </div>
-                </div>
-                <p class="channel-msg" id="channelMsg"></p>
-            </div>
-
             <div class="profile-sub" id="profileHelp" hidden>
                 <button type="button" class="sub-back" data-back>ย้อนกลับ</button>
                 <h3>ช่วยเหลือ?</h3>
@@ -1965,6 +1946,102 @@
     </div>
 
     
+    <div class="mk-page" id="profileTopup" role="dialog" aria-modal="true" aria-label="ระบบเติมเงิน Mickey Shop" hidden>
+  <header class="mk-header">
+    <div class="mk-wrap mk-bar">
+      <div class="mk-brand">
+        <div class="mk-logo" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="13" cy="15" r="8"/><circle cx="35" cy="15" r="8"/><circle cx="24" cy="29" r="13"/></svg></div>
+        <div><b class="mk-name">Mickey Shop</b> <span class="mk-tag">ระบบเติมเงิน</span><small>ร้านของขวัญสุดน่ารัก • เติมเครดิตไว ปลอดภัย</small></div>
+      </div>
+      <div class="mk-bar-right">
+        <div class="mk-pill">ยอดคงเหลือ <b><span id="profileBalanceTopup">0</span> พ้อย</b></div>
+        <button type="button" class="sub-back" data-back>ย้อนกลับ</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mk-wrap mk-main">
+    <div class="mk-card mk-hero">
+      <div>
+        <span class="mk-chip">✨ รองรับพร้อมเพย์ &amp; ซองอั่งเปา TrueMoney</span>
+        <h2>เติมเงินเข้ากระเป๋า Mickey Shop</h2>
+        <p>เลือกช่องทางที่สะดวกได้เลย · 1 บาท = 1 พ้อย</p>
+      </div>
+      <div class="mk-stat"><small>เติมสำเร็จแล้ว</small><b id="mkCount">0 รายการ</b></div>
+    </div>
+
+    <div class="mk-grid">
+      <div class="mk-channels">
+        <article class="mk-card">
+          <div class="mk-head"><span class="mk-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v6M14 20h6"/></svg></span><div><h3>QR พร้อมเพย์</h3><small>เบอร์พร้อมเพย์ 0997482415</small></div></div>
+          <div class="mk-label">1. โอนเข้าพร้อมเพย์ร้าน</div>
+          <div class="mk-acc"><b>099-748-2415</b><button type="button" id="copyPP">คัดลอก</button></div>
+          <div class="mk-label">เลือกยอดเงินด่วน (บาท)</div>
+          <div class="mk-quick">
+            <button type="button" data-amount="50">฿50</button><button type="button" data-amount="100">฿100</button><button type="button" data-amount="300">฿300</button>
+            <button type="button" data-amount="500">฿500</button><button type="button" data-amount="1000">฿1,000</button><button type="button" data-amount="2000">฿2,000</button>
+          </div>
+          <label for="qrAmount">หรือระบุยอดเงินเอง (บาท)</label>
+          <input id="qrAmount" type="number" min="1" inputmode="numeric" placeholder="เช่น 200">
+          <button type="button" class="mk-btn" id="makeQr">สร้าง QR สำหรับสแกนชำระเงิน</button>
+          <div id="qrBox" class="mk-qr" hidden>
+            <div class="qr-canvas" id="qrCanvas"></div>
+            <div class="mk-qr-amt">ยอดเงิน ฿<span id="qrAmountShow">0</span></div>
+            <small>สแกนด้วยแอปธนาคาร แล้วแนบสลิปด้านล่าง</small>
+            <button type="button" id="qrPaid" hidden>จ่ายสำเร็จแล้ว</button>
+          </div>
+          <div class="mk-label">2. แนบสลิปการโอน (สลิปเต็มใบที่เห็น QR ชัด)</div>
+          <label class="mk-drop" for="slipFile"><span id="mkSlipName">คลิกเพื่อเลือกรูปสลิป (JPG, PNG)</span></label>
+          <input id="slipFile" type="file" accept="image/*" hidden>
+          <img id="mkSlipImg" alt="ตัวอย่างสลิป" hidden>
+          <button type="button" class="mk-btn" id="sendSlip">ตรวจสลิปและรับพ้อย</button>
+          <div id="slipResult" role="status"></div>
+          <div id="qrSuccess" class="mk-note" hidden>บันทึกแล้ว รอแอดมินตรวจสอบยอด</div>
+        </article>
+
+        <article class="mk-card mk-pink">
+          <div class="mk-head"><span class="mk-ico">🧧</span><div><h3>ซองอั่งเปา TrueMoney</h3><small>รับพ้อยอัตโนมัติผ่านลิงก์ซอง</small></div></div>
+          <div class="mk-label">1. สร้างซองในแอป TrueMoney</div>
+          <div class="mk-note">ส่งซองของขวัญ → แบ่งเงินเท่ากัน 1 คน → ใส่ยอด → คัดลอกลิงก์<br>ระบบอ่านยอดจากซองให้เอง</div>
+          <label for="packetLink">2. วางลิงก์ซองอั่งเปา</label>
+          <input id="packetLink" type="url" placeholder="https://gift.truemoney.com/campaign/?v=...">
+          <input hidden id="topupAmount" type="number">
+          <button type="button" class="mk-btn" id="sendEnvelope">ยืนยันการเติมเงิน 🧧</button>
+        </article>
+      </div>
+
+      <aside>
+        <div class="mk-card">
+          <h3>ขั้นตอนการเติมเงิน</h3>
+          <ol class="mk-steps"><li>เลือกช่องทาง QR พร้อมเพย์ หรือ ซองอั่งเปา</li><li>โอนแล้วแนบสลิป หรือวางลิงก์ซอง</li><li>ระบบตรวจสอบ เติมพ้อย และออกใบเสร็จให้</li></ol>
+        </div>
+        <div class="mk-card mk-pink">
+          <h3>หมายเหตุความปลอดภัย</h3>
+          <ul class="mk-steps"><li>ตรวจสอบชื่อบัญชีผู้รับก่อนโอนทุกครั้ง</li><li>ห้ามแชร์รหัส OTP ให้ผู้อื่น</li><li>ถ้าระบบยืนยันผลไม่ได้ ห้ามส่งซองใหม่ ให้ติดต่อร้านทาง <a href="https://lin.ee/qmkxwPn" target="_blank" rel="noopener">LINE</a></li></ul>
+        </div>
+      </aside>
+    </div>
+
+    <div class="mk-card">
+      <h3>ประวัติการเติมเงินล่าสุด</h3>
+      <div class="mk-scroll">
+        <table>
+          <thead><tr><th>ช่องทาง</th><th>ยอดเงิน</th><th>สถานะ</th><th>วันที่ / เวลา</th><th>รายละเอียด</th></tr></thead>
+          <tbody id="mkRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <p class="mk-toast" id="channelMsg" role="status"></p>
+  <dialog class="mk-receipt" id="mkReceipt">
+    <h3>ใบเสร็จการเติมเงิน</h3>
+    <dl id="mkReceiptBody"></dl>
+    <form method="dialog"><button class="mk-btn">ตกลง</button></form>
+  </dialog>
+  <div hidden><div id="channelList"></div><button type="button" id="channelBack"></button><button type="button" class="channel-row" id="channelTrueMoney"></button><button type="button" class="channel-row" id="channelQr"></button><div id="trueMoneyPanel"></div><div id="qrPanel"></div></div>
+</div>
+
     <div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-label="แผงผู้ดูแลระบบ Mickey Shop">
         <div class="admin-card">
             <button type="button" class="login-close" id="adminClose" aria-label="ปิด">✕</button>
@@ -2543,6 +2620,7 @@
 
             function closeProfile() {
                 profileOverlay.classList.remove('open');
+                profileTopup.hidden = true;
                 if (!overlay.classList.contains('open')) {
                     document.body.style.overflow = '';
                 }
@@ -2582,6 +2660,7 @@
                 qrAmount.value = '';
                 document.querySelectorAll('.channel-row').forEach(function (c) { c.classList.remove('selected'); });
                 showProfileSub(profileTopup);
+                window.mkTopup.open();
             });
 
             menuHelp.addEventListener('click', function () {
@@ -2655,7 +2734,7 @@
                     qrCanvas.innerHTML = qr.createSvgTag(4, 2);
                     qrBox.hidden = false;
                     qrSuccess.hidden = true;
-                    channelMsg.textContent = 'สแกน QR เพื่อจ่ายเงิน แล้วกดปุ่ม “จ่ายสำเร็จแล้ว”';
+                    channelMsg.textContent = 'สแกน QR เพื่อจ่ายเงิน แล้วแนบสลิปและกด “ตรวจสลิปและรับพ้อย”';
                 } catch (err) {
                     channelMsg.textContent = 'สร้าง QR ไม่สำเร็จ ลองใหม่อีกครั้งนะค้าบ';
                 }
@@ -2729,6 +2808,7 @@
                 document.getElementById('profileBalance').textContent = now.balance;
                 document.getElementById('profileBalanceTopup').textContent = now.balance;
                 recordTopup({ name: s.name, email: s.email, channel: channel, amount: amount, detail: detail, status: 'done' });
+                window.mkTopup.paid();
                 return points;
             }
             document.getElementById('copyPP').addEventListener('click', function () {
@@ -3003,6 +3083,53 @@
             applyHash();
         })();
     </script>
+<script>
+// หน้าเติมเงิน: ประวัติ ใบเสร็จ ปุ่มยอดด่วน ตัวอย่างสลิป
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function read(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+  function cell(tag,text,cls){var e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+  var names={done:'สำเร็จ',pending:'รอตรวจสอบ',cancel:'ยกเลิก'};
+  function when(t){return new Date(t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}
+  function receipt(t){
+    var body=$('mkReceiptBody');body.replaceChildren();
+    [['เลขที่รายการ',t.id],['ช่องทาง',t.channel],['ยอดเงิน','฿'+t.amount],['สถานะ',names[t.status]||names.pending],['วันที่/เวลา',when(t.at)],['หมายเหตุ',t.detail||'—']]
+      .forEach(function(p){body.append(cell('dt',p[0]),cell('dd',p[1]))});
+    if(!$('mkReceipt').open)$('mkReceipt').showModal();
+  }
+  function render(){
+    var who=read('mickeySession',null);
+    var list=read('mickeyTopups',[]).filter(function(t){return who&&t.email===who.email});
+    $('mkCount').textContent=list.filter(function(t){return t.status==='done'}).length+' รายการ';
+    var rows=$('mkRows');rows.replaceChildren();
+    if(!list.length){var tr=cell('tr',''),td=cell('td','ยังไม่มีประวัติการเติมเงิน');td.colSpan=5;tr.append(td);rows.append(tr);return}
+    list.slice(0,20).forEach(function(t){
+      var tr=cell('tr',''),s=cell('td',''),a=cell('td',''),b=cell('button','ดูรายละเอียด','mk-view');
+      s.append(cell('span',names[t.status]||names.pending,'mk-st '+(t.status||'pending')));
+      b.type='button';b.onclick=function(){receipt(t)};a.append(b);
+      tr.append(cell('td',t.channel),cell('td','฿'+t.amount),s,cell('td',when(t.at)),a);rows.append(tr);
+    });
+  }
+  function highlight(){
+    document.querySelectorAll('.mk-quick button').forEach(function(b){b.classList.toggle('on',b.dataset.amount===$('qrAmount').value)});
+  }
+  function resetSlip(){
+    var f=$('slipFile').files[0],img=$('mkSlipImg');
+    $('mkSlipName').textContent=f?f.name:'คลิกเพื่อเลือกรูปสลิป (JPG, PNG)';
+    if(img.src)URL.revokeObjectURL(img.src);
+    if(f){img.src=URL.createObjectURL(f);img.hidden=false}else{img.removeAttribute('src');img.hidden=true}
+  }
+  document.querySelectorAll('.mk-quick button').forEach(function(b){
+    b.onclick=function(){$('qrAmount').value=b.dataset.amount;highlight();$('makeQr').click()};
+  });
+  $('qrAmount').addEventListener('input',function(){highlight();$('qrBox').hidden=true});
+  $('slipFile').addEventListener('change',resetSlip);
+  window.mkTopup={
+    open:function(){$('slipFile').value='';$('slipResult').textContent='';resetSlip();highlight();render();$('profileTopup').scrollTop=0},
+    paid:function(){$('slipFile').value='';resetSlip();render();receipt(read('mickeyTopups',[])[0])}
+  };
+})();
+</script>
 <dialog id="histDialog" class="sh-dialog">
     <button type="button" class="btn-secondary" id="histClose">ปิด</button>
     <div class="sh-orders" id="histList"></div>
