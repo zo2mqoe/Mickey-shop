@@ -236,7 +236,7 @@
     <h3 id="orderName"></h3>
     <p class="pay" id="payInfo"></p>
     <input name="contact" maxlength="100" placeholder="ชื่อผู้ใช้ Roblox (ชื่อหลัง @)" aria-label="ชื่อผู้ใช้ Roblox (ชื่อหลัง @)" required>
-    <p>ห้ามกรอกรหัสผ่านเกม</p>
+    <p>ห้ามกรอกรหัสผ่านในช่องนี้</p>
     <input name="voucher" type="url" placeholder="ลิงก์ซองของขวัญ TrueMoney" aria-label="ลิงก์ซองของขวัญ TrueMoney" pattern="https://gift\.truemoney\.com/campaign/?\?v=[A-Za-z0-9]{10,64}" title="วางลิงก์ซองของขวัญ TrueMoney" required>
     <label class="age"><input type="checkbox" name="age" required>ฉันอายุ 16 ปีขึ้นไป</label>
     <button type="submit">ยืนยันคำสั่งซื้อ</button>
@@ -397,6 +397,17 @@
   };
   // แก้รายการสินค้าและช่องทางติดต่อตรงนี้ (cat ต้องตรงกับชื่อลิงก์ท้ายเว็บ)
   const products = [{"id": 100, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "10 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 5}, {"id": 101, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "20 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 9}, {"id": 102, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "50 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 21}, {"id": 103, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "100 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 39}, {"id": 104, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "120 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 45}, {"id": 105, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "150 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 55}, {"id": 106, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "160 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 59}, {"id": 107, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "200 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 72}, {"id": 108, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "240 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 85}, {"id": 109, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "250 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 89}, {"id": 110, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "280 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 99}, {"id": 111, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "300 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 105}, {"id": 112, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "320 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 112}, {"id": 113, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "350 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 120}, {"id": 114, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "400 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 135}, {"id": 115, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "500 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 155}];
+  // ราคา ID-PASS: [Robux, บาท]
+  [[80,30],[160,59],[240,88],[320,119],[500,140],[1000,272],[1500,405],[2000,537],[2500,670],[3000,809],[3500,936],[4000,1069],[4500,1202],[5000,1350],[7500,2010],[10000,2680],[15000,4015],[20000,5340],[22500,5990]]
+    .forEach(([n, price]) => products.push({ id: products.length + 100, cat: 'Robux ID-PASS', icon: '🔑', name: `${n.toLocaleString('en-US')} Robux (ID-PASS)`, detail: 'ร้านจะติดต่อกลับเพื่อดำเนินการเติม', price }));
+  // ตกแต่ง Discord: [ราคาในดิส, ID-PASS มีไนโตร, ID-PASS ไม่มีไนโตร, แบบ Gift]
+  [['ชิ้นเดียว', [[209,45,50,100],[250,50,70,115],[295,65,90,135],[339,80,115,165],[359,90,125,175],[425,120,160,225],[459,140,180,240]]],
+   ['บันเดิล 2 ชิ้น', [[380,75,90,185],[440,85,130,225],[475,115,165,240],[490,135,180,305],[589,215,265,355],[689,235,300,405]]],
+   ['บันเดิล 3 ชิ้น', [[475,110,130,275],[539,125,190,335],[589,170,240,365]]]]
+    .forEach(([group, rows]) => rows.forEach(([base, nitro, noNitro, gift]) => {
+      [['ID-PASS มีไนโตร', nitro], ['ID-PASS ไม่มีไนโตร', noNitro], ['Gift', gift]].forEach(([type, price]) =>
+        products.push({ id: products.length + 100, cat: 'ตกแต่ง Discord', icon: '🎀', name: `${group} ${base}฿ (${type})`, detail: 'กรอบโปรไฟล์ / เอฟเฟกต์ / ป้ายชื่อ', price }));
+    }));
   const pages = { 'Robux ชื่อผู้ใช้': 'price-username', 'Robux ID-PASS': 'price-idpass', 'ตกแต่ง Discord': 'price-discord', 'ติดต่อร้าน': 'why-us' };
   function showExtra(cat) {
     const box = document.getElementById('extra');
@@ -429,6 +440,9 @@
     selected = p;
     $('orderForm').reset();
     $('orderMessage').textContent = '';
+    const input = $('orderForm').contact;
+    input.placeholder = p.cat === 'ตกแต่ง Discord' ? 'ชื่อผู้ใช้ Discord และชื่อกรอบ/เอฟเฟกต์ที่ต้องการ' : 'ชื่อผู้ใช้ Roblox (ชื่อหลัง @)';
+    input.setAttribute('aria-label', input.placeholder);
     $('orderName').textContent = `${p.name} — ${p.price} บาท`;
     $('payInfo').textContent = 'โหมดจำลอง: ห้ามใส่ลิงก์ซองจริง ใช้ลิงก์ทดลอง https://gift.truemoney.com/campaign/?v=test123456';
     $('order').showModal();
@@ -454,7 +468,7 @@
             fields: [
               { name: 'สินค้า', value: item.name, inline: true },
               { name: 'ราคา', value: item.price + ' บาท', inline: true },
-              { name: 'ชื่อ Roblox', value: order.contact || '-' },
+              { name: item.cat === 'ตกแต่ง Discord' ? 'Discord / ของที่ต้องการ' : 'ชื่อ Roblox', value: order.contact || '-' },
               { name: 'สมาชิก', value: `${user} (${info.email || '-'})` },
               { name: 'ลิงก์ซอง TrueMoney', value: f.voucher.value },
             ],
