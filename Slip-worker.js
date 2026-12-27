@@ -1,76 +1,88 @@
-const ORIGIN = 'https://zo2mqoe.github.io';
+// Worker ตรวจสลิปของ Mickey Shop (ใช้ SlipOK)
+// ตั้งค่าใน Cloudflare → Settings → Variables and Secrets (ชนิด Secret)
+//   SLIPOK_BRANCH_ID  = รหัสสาขาจาก SlipOK
+//   SLIPOK_API_KEY    = API key จาก SlipOK
+//   DISCORD_WEBHOOK   = ลิงก์ webhook (ไม่บังคับ)
+
+const ALLOWED_ORIGIN = 'https://zo2mqoe.github.io';
+
+const MESSAGES = {
+  1005: 'ไฟล์ต้องเป็นรูป JPG, PNG หรือ WEBP',
+  1006: 'รูปเสียหาย กรุณาเลือกรูปใหม่',
+  1007: 'ไม่พบ QR ในรูป ใช้สลิปเต็มใบที่เห็น QR ชัด',
+  1008: 'QR ในรูปไม่ใช่สลิปโอนเงิน',
+  1009: 'ธนาคารขัดข้องชั่วคราว รอ 15 นาทีแล้วกดตรวจใหม่ ไม่ต้องโอนซ้ำ',
+  1010: 'ธนาคารยังส่งข้อมูลไม่ถึง รอสักครู่แล้วกดตรวจใหม่ ไม่ต้องโอนซ้ำ',
+  1011: 'ไม่พบรายการโอนนี้ หรือ QR หมดอายุ',
+  1012: 'สลิปนี้ถูกใช้เติมไปแล้ว',
+  1014: 'สลิปนี้ไม่ได้โอนเข้าบัญชีของร้าน',
+};
 
 export default {
   async fetch(request, env, ctx) {
     const cors = {
-      'Access-Control-Allow-Origin': ORIGIN,
+      'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
     };
-    const reply = (body, status = 200) => Response.json(body, { status, headers: cors });
-    const fail = (message, status = 400) => reply({ status: 'error', message }, status);
+    const reply = (body) => Response.json(body, { headers: cors });
+    const fail = (message) => reply({ status: 'error', message });
 
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
-    if (request.method !== 'POST' || request.headers.get('Origin') !== ORIGIN) return fail('ไม่อนุญาต', 403);
+    if (request.method !== 'POST') return fail('ระบบตรวจสลิปพร้อมใช้งาน (ต้องส่งแบบ POST)');
+    if (request.headers.get('Origin') !== ALLOWED_ORIGIN) return fail('ไม่อนุญาต');
 
-    let slip, member;
     try {
-      const form = await request.formData();
-      slip = form.get('slip');
-      member = String(form.get('member') || '-').slice(0, 100);
-    } catch {}
-    if (!slip || typeof slip === 'string' || !slip.type.startsWith('image/') || slip.size > 5e6)
-      return fail('แนบรูปสลิปขนาดไม่เกิน 5MB');
+      if (!env.SLIPOK_BRANCH_ID || !env.SLIPOK_API_KEY) return fail('ร้านยังตั้งค่าระบบตรวจสลิปไม่ครบ');
 
-    // log=true: SlipOK เช็กบัญชีผู้รับที่ลงทะเบียนไว้ และกันสลิปซ้ำ
-    const body = new FormData();
-    body.append('files', slip, 'slip.jpg');
-    body.append('log', 'true');
+      const input = await request.formData();
+      const slip = input.get('slip');
+      if (!slip || typeof slip === 'string') return fail('ไม่พบรูปสลิป');
+      if (slip.size > 5 * 1024 * 1024) return fail('รูปใหญ่เกิน 5 MB');
 
-    let res, out;
-    try {
-      res = await fetch(`https://api.slipok.com/api/line/apikey/${env.SLIPOK_BRANCH}`, {
+      const form = new FormData();
+      form.append('files', slip, slip.name || 'slip.jpg');
+      form.append('log', 'true'); // ให้ SlipOK เช็กสลิปซ้ำและบัญชีผู้รับ
+
+      const res = await fetch('https://api.slipok.com/api/line/apikey/' + env.SLIPOK_BRANCH_ID, {
         method: 'POST',
-        headers: { 'x-authorization': env.SLIPOK_KEY },
-        body,
+        headers: { 'x-authorization': env.SLIPOK_API_KEY },
+        body: form,
       });
-      out = await res.json();
-    } catch (e) {
-      console.log('slipok failed', String(e));
-      return fail('ตรวจสลิปไม่ได้ชั่วคราว ลองใหม่อีกครั้ง', 502);
-    }
+      const json = await res.json();
+      const data = json.data;
 
-    const d = out?.data;
-    if (!res.ok || !out.success || !d?.success || !(Number(d.amount) > 0)) {
-      console.log('slipok rejected', out?.code, out?.message);
-      const messages = {
-        1007: 'รูปนี้ไม่มี QR หรือไม่พบรายการ',
-        1008: 'QR นี้ไม่ใช่สลิปโอนเงิน',
-        1010: 'ธนาคารยังไม่ส่งข้อมูล รอสักครู่แล้วส่งใหม่',
-        1012: 'สลิปนี้ใช้ไปแล้ว',
-        1014: 'บัญชีผู้รับไม่ใช่บัญชีของร้าน',
+      // เติมเฉพาะเมื่อผ่านครบทุกข้อเท่านั้น
+      if (!res.ok || !json.success || !data || !data.success) {
+        console.log('SlipOK', res.status, json.code, json.message);
+        return fail(MESSAGES[json.code] || 'ตรวจสลิปไม่ผ่าน กรุณาติดต่อร้าน (รหัส ' + (json.code || res.status) + ')');
+      }
+      const amount = Number(data.amount);
+      if (!(amount > 0)) return fail('อ่านยอดเงินจากสลิปไม่ได้');
+
+      const sender = data.sender || {};
+      const result = {
+        status: 'success',
+        amount,
+        ref: data.transRef,
+        senderName: sender.displayName || sender.name || '-',
+        senderAccount: (sender.account && sender.account.value) || '-',
       };
-      return fail(messages[out?.code] || 'ตรวจสลิปไม่ผ่าน กรุณาติดต่อร้าน');
-    }
 
-    const result = {
-      status: 'success',
-      amount: Number(d.amount),
-      ref: d.transRef,
-      senderName: d.sender?.displayName || d.sender?.name || '-',
-      senderAccount: d.sender?.account?.value || d.sender?.proxy?.value || '-',
-      receiverName: d.receiver?.displayName || d.receiver?.name || '-',
-    };
-
-    if (env.WEBHOOK_URL) {
-      ctx.waitUntil(fetch(env.WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          allowed_mentions: { parse: [] },
-          content: `✅ สลิปผ่าน ${result.amount} บาท\nผู้โอน: ${result.senderName} (${result.senderAccount})\nผู้รับ: ${result.receiverName}\nสมาชิก: ${member}\nอ้างอิง: ${result.ref}`,
-        }),
-      }).catch(() => {}));
+      if (env.DISCORD_WEBHOOK) {
+        ctx.waitUntil(fetch(env.DISCORD_WEBHOOK, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            content: '✅ เติมอัตโนมัติ ฿' + amount + '\nสมาชิก: ' + String(input.get('member') || '-').slice(0, 200) + '\nอ้างอิง: ' + data.transRef,
+            allowed_mentions: { parse: [] },
+          }),
+        }).catch(() => {}));
+      }
+      return reply(result);
+    } catch (err) {
+      console.log(err.stack || err);
+      return fail('ระบบตรวจสลิปขัดข้อง ไม่ต้องโอนซ้ำ กรุณาติดต่อร้าน');
     }
-    return reply(result);
   },
 };
