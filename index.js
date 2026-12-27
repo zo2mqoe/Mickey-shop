@@ -3185,7 +3185,7 @@
     <p id="shTest"></p>
     <input name="contact" maxlength="100" required>
     <p>ห้ามกรอกรหัสผ่านในช่องนี้</p>
-    <input name="voucher" type="url" placeholder="ลิงก์ซองของขวัญ TrueMoney" pattern="https://gift\.truemoney\.com/campaign/?\?v=[A-Za-z0-9]{10,64}" required>
+    <input name="points" type="number" inputmode="numeric" min="1" step="1" placeholder="กรอกจำนวนพ้อย" required>
     <button type="submit" class="sh-buy">ตกลง</button>
     <p id="shMsg" role="status"></p>
   </form>
@@ -3349,13 +3349,13 @@
     selected=p; form.reset(); $('shMsg').textContent='';
     $('shName').textContent=p.name; $('shPrice').textContent=p.price.toLocaleString()+' บาท';
     $('shImg').src=document.querySelectorAll('#viewProducts .product-card img')[group].src;
-    $('shTest').textContent=TEST_MODE?'โหมดทดลอง: ห้ามใส่ลิงก์ซองจริง ใช้ https://gift.truemoney.com/campaign/?v=test123456':'ใส่ลิงก์ซองยอด '+p.price+' บาท';
+    $('shTest').textContent='ราคา '+p.price+' พ้อย (คุณมี '+((read('mickeySession',null)||{}).balance||0)+' พ้อย)';
     form.contact.placeholder=p.cat==='ตกแต่ง Discord'?'ชื่อ Discord + ชื่อกรอบ เช่น mickeyshop, กรอบดอกไม้':p.cat==='Discord Nitro'?'ชื่อผู้ใช้ Discord เช่น mickeyshop':'ชื่อผู้ใช้ Roblox เช่น @mickeyshop';
     var ol=$('shDialog').querySelector('ol');if(!ol.dataset.base)ol.dataset.base=ol.innerHTML;else ol.innerHTML=ol.dataset.base;
     if(p.cat==='Robux ID-PASS'){
       var line=el('a','LINE ของร้าน');line.href='https://lin.ee/qmkxwPn';line.target='_blank';line.rel='noopener';
       var last=el('li','ทักแชท ');last.append(line,' พร้อมหลักฐานเพื่อบอกแอดมิน!!');
-      $('shDialog').querySelector('ol').replaceChildren(el('li','กรอกชื่อผู้ใช้ Roblox (ส่งรหัสผ่านให้แอดมินในแชทร้าน ไม่ต้องกรอกในเว็บ)'),el('li','วางลิงก์ซอง TrueMoney แล้วกดตกลง'),last);
+      $('shDialog').querySelector('ol').replaceChildren(el('li','กรอกชื่อผู้ใช้ Roblox (ส่งรหัสผ่านให้แอดมินในแชทร้าน ไม่ต้องกรอกในเว็บ)'),el('li','กรอกจำนวนพ้อยให้ตรงกับราคา แล้วกดตกลง'),last);
     }
     $('shDialog').showModal(); $('shDialog').scrollTop=0;
   }
@@ -3364,24 +3364,34 @@
     var item=selected, btn=form.querySelector('[type=submit]'), who=read('mickeySession',null);
     btn.disabled=true; $('shMsg').textContent='กำลังส่งคำสั่งซื้อ...';
     var label=item.cat==='ตกแต่ง Discord'?'Discord / ของที่ต้องการ':item.cat==='Discord Nitro'?'ชื่อ Discord':'ชื่อ Roblox';
-    // ใส่ URL เซิร์ฟเวอร์ที่รัน truemoney.js เช่น https://example.com/redeem (ว่างไว้ = แอดมินรับซองเอง)
-    var REDEEM_URL='https://mickey-redeem.tanutham22.workers.dev';
-    var got=null;
-    var pay=REDEEM_URL&&!TEST_MODE?fetch(REDEEM_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({link:form.voucher.value})})
-      .catch(function(){throw new Error('เชื่อมต่อระบบรับซองไม่ได้ ห้ามส่งซองใหม่ กรุณาติดต่อร้านทาง LINE')})
-      .then(function(r){return r.json()}).then(function(d){if(d.status!=='success')throw new Error(d.message);got=d.amount}):Promise.resolve();
+    var cost=Number(item.price), paid=false;
+    function move(delta){
+      var s=read('mickeySession',null), list=read('mickeyAccounts',[]);
+      if(!s||!who||s.email!==who.email)throw new Error('กรุณาเข้าสู่ระบบก่อนสั่งซื้อ');
+      var acc=list.filter(function(a){return a.email===s.email})[0];
+      var bal=Number(acc?acc.balance:s.balance)||0;
+      if(bal+delta<0)throw new Error('พ้อยไม่พอ (มี '+bal+' พ้อย)');
+      s.balance=bal+delta; if(acc)acc.balance=s.balance;
+      localStorage.setItem('mickeyAccounts',JSON.stringify(list));
+      localStorage.setItem('mickeySession',JSON.stringify(s));
+      ['profileBalance','profileBalanceTopup'].forEach(function(id){var n=$(id);if(n)n.textContent=s.balance});
+    }
+    var pay=Promise.resolve().then(function(){
+      if(Number(form.points.value)!==cost)throw new Error('กรอกจำนวนพ้อยให้ตรงกับราคา '+cost+' พ้อย');
+      move(-cost); paid=true;
+    });
     pay.then(function(){return fetch(WEBHOOK+'?wait=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       username:'Mickey ออเดอร์มา',allowed_mentions:{parse:[]},
       embeds:[{title:'🛒 มีคำสั่งซื้อใหม่',color:0x38a9f0,timestamp:new Date().toISOString(),fields:[
-        {name:'สินค้า',value:item.name},
-        {name:'ราคา',value:item.price+' บาท'},
+        {name:'เมลผู้สั่ง',value:who.email},
         {name:label,value:form.contact.value.trim()||'-'},
-        {name:'สมาชิก',value:who?who.name+' ('+who.email+')':'ไม่ได้เข้าสู่ระบบ'},
-        {name:'ลิงก์ซอง TrueMoney',value:form.voucher.value},
-        {name:'ยอดที่ระบบรับได้',value:got===null?'ยังไม่ได้รับซอง (แอดมินรับเอง)':got+' บาท'+(got<item.price?' ⚠️ ยอดไม่พอ':'')}]}]})})})
+        {name:'สินค้า',value:item.name},
+        {name:'Robux ที่จะเติม',value:/^Robux/.test(item.cat)?parseInt(String(item.name).replace(/,/g,''),10)+' Robux':'-'},
+        {name:'จำนวนพ้อยที่หัก',value:cost+' พ้อย'},
+        {name:'พ้อยคงเหลือ',value:(read('mickeySession',{}).balance||0)+' พ้อย'}]}]})})})
     .then(function(r){if(!r.ok)throw 0;return r.json().catch(function(){return {}})})
-    .then(function(m){var l=read('mickeyOrders',[]);l.unshift({id:m.id,name:item.name,price:item.price,time:Date.now(),status:'queue'});save(l);orders();$('shMsg').textContent=got!==null&&got<item.price?'รับซองแล้ว '+got+' บาท แต่ยอดไม่พอ กรุณาติดต่อร้านทาง LINE':'ส่งคำสั่งซื้อแล้วค้าบ 🩵';form.reset()})
-    .catch(function(err){$('shMsg').textContent=got!==null?'รับเงินแล้วแต่ส่งคำสั่งซื้อไม่สำเร็จ ห้ามส่งซองใหม่ กรุณาติดต่อร้านทาง LINE':(err&&err.message)||'ส่งไม่สำเร็จ กรุณาติดต่อร้านทาง LINE'})
+    .then(function(m){var l=read('mickeyOrders',[]);l.unshift({id:m.id,name:item.name,price:item.price,time:Date.now(),status:'queue'});save(l);orders();$('shMsg').textContent='หัก '+cost+' พ้อย และส่งคำสั่งซื้อแล้วค้าบ 🩵';form.reset()})
+    .catch(function(err){if(paid){paid=false;try{move(cost)}catch(x){}}$('shMsg').textContent=(err&&err.message)||'ส่งไม่สำเร็จ กรุณาติดต่อร้านทาง LINE'})
     .then(function(){btn.disabled=false});
   };
   $('shClose').onclick=function(){$('shDialog').close()};
@@ -3496,13 +3506,13 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
       'ไปที่หน้าสินค้า แล้วเลือกหมวด Robux Username',
       'เลือกแพ็กเกจที่ต้องการ แล้วกด “ซื้อสินค้า” ดูราคาให้ดีนะ',
       'ช่องแรก: กรอกชื่อผู้ใช้ Roblox (ชื่อหลัง @) เช่น mickeyshop\nไม่ต้องใส่รหัสผ่าน',
-      'ช่องที่สอง: วางลิงก์ซองอั่งเปาที่ยอดตรงกับราคาสินค้า\nตอนนี้การสั่งซื้อจ่ายด้วยซอง ไม่ได้หักจากพ้อย',
+      'ช่องที่สอง: กรอกจำนวนพ้อยให้ตรงกับราคาสินค้า\nระบบจะหักพ้อยเมื่อสั่งซื้อ',
       'กด “ตกลง” รอจนขึ้นว่าส่งคำสั่งซื้อแล้ว จากนั้นทักแชท LINE ของร้านเพื่อรับของ']],
     idpass:['🔑 ซื้อ Robux แบบ ID-PASS',[
       'ไปที่หน้าสินค้า แล้วเลือกหมวด Robux ID-Pass',
       'เลือกแพ็กเกจที่ต้องการ แล้วกด “ซื้อสินค้า”',
       'ช่องแรก: กรอกชื่อผู้ใช้ Roblox เท่านั้น\nห้ามกรอกรหัสผ่านในเว็บ',
-      'ช่องที่สอง: วางลิงก์ซองอั่งเปาที่ยอดตรงกับราคา แล้วกด “ตกลง”',
+      'ช่องที่สอง: กรอกจำนวนพ้อยให้ตรงกับราคา แล้วกด “ตกลง”',
       'ทักแชท LINE ของร้านพร้อมหลักฐาน แล้วส่งรหัสผ่านให้แอดมินในแชทร้าน']]
   };
   var $=function(id){return document.getElementById(id)},key,i;
