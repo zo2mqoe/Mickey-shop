@@ -2715,7 +2715,7 @@
                 if (!/^https:\/\/gift\.truemoney\.com\//i.test(link)) { channelMsg.textContent = 'วางลิงก์ซองอั่งเปาให้ครบถ้วนนะค้าบ'; return; }
                 sendEnvelope.disabled = true;
                 channelMsg.textContent = 'กำลังรับซอง...';
-                fetch('https://mickey-redeem.chgvg22.workers.dev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ link: link }) })
+                fetch('https://mickey-redeem.tanutham22.workers.dev', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ link: link }) })
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
                         if (d.status !== 'success') { channelMsg.textContent = '❌ ' + d.message; return; }
@@ -3365,7 +3365,7 @@
     btn.disabled=true; $('shMsg').textContent='กำลังส่งคำสั่งซื้อ...';
     var label=item.cat==='ตกแต่ง Discord'?'Discord / ของที่ต้องการ':item.cat==='Discord Nitro'?'ชื่อ Discord':'ชื่อ Roblox';
     // ใส่ URL เซิร์ฟเวอร์ที่รัน truemoney.js เช่น https://example.com/redeem (ว่างไว้ = แอดมินรับซองเอง)
-    var REDEEM_URL='https://mickey-redeem.chgvg22.workers.dev';
+    var REDEEM_URL='https://mickey-redeem.tanutham22.workers.dev';
     var got=null;
     var pay=REDEEM_URL&&!TEST_MODE?fetch(REDEEM_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({link:form.voucher.value})})
       .catch(function(){throw new Error('เชื่อมต่อระบบรับซองไม่ได้ ห้ามส่งซองใหม่ กรุณาติดต่อร้านทาง LINE')})
@@ -3592,6 +3592,21 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
   }
   claim();
   setInterval(claim, 30000);
+})();
+</script>
+<script>
+(function () {
+  var LIMIT = 10, KEY = 'mkVoucherCount', realFetch = window.fetch.bind(window);
+  window.fetch = function (url, opts) {
+    if (String(url).indexOf('https://mickey-redeem.') !== 0) return realFetch(url, opts);
+    var n = 0;
+    try { n = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
+    if (n >= LIMIT) {
+      return Promise.resolve(new Response(JSON.stringify({ status: 'error', message: 'ใส่ลิงก์ซองครบ 10 ครั้งแล้ว กรุณาติดต่อร้านทาง LINE' }), { headers: { 'Content-Type': 'application/json' } }));
+    }
+    try { localStorage.setItem(KEY, n + 1); } catch (e) {}
+    return realFetch(url, opts);
+  };
 })();
 </script>
 </body>
