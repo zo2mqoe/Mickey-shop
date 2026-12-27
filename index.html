@@ -1612,6 +1612,7 @@
 .mk-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-top:10px;padding-bottom:10px}
 .mk-brand,.mk-bar-right,.mk-head{display:flex;align-items:center;gap:12px}
 .mk-bar-right{flex-wrap:wrap}
+.mk-x{width:36px;height:36px;border-radius:50%;border:1px solid #E2E8F0;background:#fff;color:#475569;font-size:15px;cursor:pointer}
 .mk-logo{width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#38BDF8,#F472B6);flex:none}
 .mk-logo svg{width:28px;height:28px;fill:#fff}
 .mk-name{font-size:20px;color:#2B8AE2}
@@ -1930,7 +1931,7 @@
             </div>
 
             <div class="profile-sub" id="profileInfo" hidden>
-                <button type="button" class="sub-back" data-back>ย้อนกลับ</button>
+                
                 <h3>ข้อมูลส่วนตัว</h3>
                 <div class="info-line">ชื่อ: <span id="infoName">—</span></div>
                 <div class="info-line">อีเมล: <span id="infoEmail">—</span></div>
@@ -1938,7 +1939,7 @@
             </div>
 
             <div class="profile-sub" id="profileHelp" hidden>
-                <button type="button" class="sub-back" data-back>ย้อนกลับ</button>
+                
                 <h3>ช่วยเหลือ?</h3>
                 <p class="help-text">ติดต่อแอดมินได้ผ่านปุ่ม "สั่งซื้อ / สอบถาม" ในหน้าสินค้า หรือทักตามช่องทางที่ร้านประกาศนะค้าบ 🩵</p>
             </div>
@@ -1955,7 +1956,7 @@
       </div>
       <div class="mk-bar-right">
         <div class="mk-pill">ยอดคงเหลือ <b><span id="profileBalanceTopup">0</span> พ้อย</b></div>
-        <button type="button" class="sub-back" data-back>ย้อนกลับ</button>
+        <button type="button" class="mk-x" data-back aria-label="ปิด">✕</button>
       </div>
     </div>
   </header>
@@ -1974,6 +1975,7 @@
       <div class="mk-channels">
         <article class="mk-card">
           <div class="mk-head"><span class="mk-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v6M14 20h6"/></svg></span><div><h3>QR พร้อมเพย์</h3><small>เบอร์พร้อมเพย์ 0997482415</small></div></div>
+          <button type="button" class="guide-help" data-guide="slip">❓ สอนเติมพร้อมเพย์</button>
           <div class="mk-label">1. โอนเข้าพร้อมเพย์ร้าน</div>
           <div class="mk-acc"><b>099-748-2415</b><button type="button" id="copyPP">คัดลอก</button></div>
           <div class="mk-label">เลือกยอดเงินด่วน (บาท)</div>
@@ -2001,6 +2003,7 @@
 
         <article class="mk-card mk-pink">
           <div class="mk-head"><span class="mk-ico">🧧</span><div><h3>ซองอั่งเปา TrueMoney</h3><small>รับพ้อยอัตโนมัติผ่านลิงก์ซอง</small></div></div>
+          <button type="button" class="guide-help" data-guide="envelope">❓ สอนเติมด้วยซอง</button>
           <div class="mk-label">1. สร้างซองในแอป TrueMoney</div>
           <div class="mk-note">ส่งซองของขวัญ → แบ่งเงินเท่ากัน 1 คน → ใส่ยอด → คัดลอกลิงก์<br>ระบบอ่านยอดจากซองให้เอง</div>
           <label for="packetLink">2. วางลิงก์ซองอั่งเปา</label>
@@ -3145,6 +3148,7 @@
   </div>
   <form id="shForm">
     <h4>กรอกข้อมูลของคุณ</h4>
+    <button type="button" class="guide-help" data-guide="buy">❓ น้องเมฆสอนกรอก</button>
     <p id="shTest"></p>
     <input name="contact" maxlength="100" required>
     <p>ห้ามกรอกรหัสผ่านในช่องนี้</p>
@@ -3405,5 +3409,96 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
 .tp-acc{display:flex;justify-content:space-between;align-items:center}.tp-acc b{font-size:24px;letter-spacing:1px}
 .tp-acc button{border:0;border-radius:999px;padding:8px 18px;background:#1E6FB8;color:#fff;font-weight:700;cursor:pointer}
 </style>
+<button type="button" class="guide-fab" data-guide=""><svg viewBox="0 0 64 56" aria-hidden="true"><path fill="#fff" stroke="#73C2FB" stroke-width="2.5" d="M17 50C8 50 3 44 3 37c0-7 5-12 11-12 1-11 9-18 19-18 9 0 16 6 18 15 6 1 10 7 10 14 0 8-6 14-14 14z"/><circle cx="23" cy="33" r="3" fill="#1E293B"/><circle cx="41" cy="33" r="3" fill="#1E293B"/><path d="M27 39q5 5 10 0" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="17" cy="39" rx="4" ry="2.5" fill="#FF9EC4"/><ellipse cx="47" cy="39" rx="4" ry="2.5" fill="#FF9EC4"/><path fill="#FF6FA8" d="M32 10 21 3v14zm0 0 11-7v14z"/><circle cx="32" cy="10" r="3.5" fill="#E5679C"/></svg><span>น้องเมฆสอนใช้งาน</span></button>
+<dialog class="guide" id="guide" aria-label="น้องเมฆสอนใช้งาน">
+  <div class="guide-top"><svg viewBox="0 0 64 56" aria-hidden="true"><path fill="#fff" stroke="#73C2FB" stroke-width="2.5" d="M17 50C8 50 3 44 3 37c0-7 5-12 11-12 1-11 9-18 19-18 9 0 16 6 18 15 6 1 10 7 10 14 0 8-6 14-14 14z"/><circle cx="23" cy="33" r="3" fill="#1E293B"/><circle cx="41" cy="33" r="3" fill="#1E293B"/><path d="M27 39q5 5 10 0" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="17" cy="39" rx="4" ry="2.5" fill="#FF9EC4"/><ellipse cx="47" cy="39" rx="4" ry="2.5" fill="#FF9EC4"/><path fill="#FF6FA8" d="M32 10 21 3v14zm0 0 11-7v14z"/><circle cx="32" cy="10" r="3.5" fill="#E5679C"/></svg><b id="guideTitle"></b><button type="button" id="guideClose" aria-label="ปิด">✕</button></div>
+  <div id="guideMenu" class="guide-menu"></div>
+  <div id="guideStep" hidden>
+    <p class="guide-count" id="guideCount"></p>
+    <div class="guide-bubble" id="guideText" aria-live="polite"></div>
+    <div class="guide-nav"><button type="button" id="guidePrev"></button><button type="button" id="guideNext"></button></div>
+  </div>
+</dialog>
+<style>
+.guide-fab{position:fixed;right:14px;bottom:78px;z-index:340;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;cursor:pointer;font:inherit;padding:0}
+.guide-fab svg{width:66px;height:58px;filter:drop-shadow(0 6px 10px rgba(30,111,184,.35));animation:guideFloat 2.4s ease-in-out infinite}
+.guide-fab span{font-size:11px;font-weight:700;color:#1E6FB8;background:#fff;border:1px solid #BFE3FF;border-radius:99px;padding:3px 9px}
+@keyframes guideFloat{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.guide-fab svg{animation:none}}
+.guide{margin:auto;border:3px solid #BFE3FF;border-radius:28px;padding:18px;width:min(420px,92vw);max-height:88vh;overflow:auto;color:#1E293B;background:linear-gradient(180deg,#F4FAFF,#FFF5FA);text-align:left}
+.guide::backdrop{background:rgba(15,50,90,.5)}
+.guide [hidden]{display:none!important}
+.guide button{font:inherit;cursor:pointer}
+.guide-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.guide-top svg{width:54px;height:48px;flex:none}
+.guide-top b{flex:1;color:#1E6FB8}
+#guideClose{width:34px;height:34px;border-radius:50%;border:1px solid #E2E8F0;background:#fff;color:#475569}
+.guide-menu{display:grid;gap:8px}
+.guide-menu button{padding:13px 16px;border-radius:16px;border:1px solid #BFE3FF;background:#fff;color:#1E293B;text-align:left;font-weight:700}
+.guide-count{font-size:12px;color:#64748B;margin:0 0 6px}
+.guide-bubble{background:#fff;border:1px solid #FBCFE8;border-radius:20px;padding:16px;line-height:1.8;font-size:15px;white-space:pre-line;min-height:120px}
+.guide-nav{display:flex;gap:8px;margin-top:12px}
+.guide-nav button{flex:1;padding:11px;border-radius:14px;border:1px solid #BFE3FF;background:#fff;color:#1E6FB8;font-weight:700}
+.guide-nav #guideNext{background:#1E6FB8;color:#fff}
+.guide-help{display:inline-block;margin:6px 0;padding:7px 14px;border-radius:99px;border:1px solid #FBCFE8;background:#FFF0F6;color:#BE185D;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+</style>
+<script>
+// น้องเมฆสอนการใช้งาน: แก้ข้อความสอนได้ที่ตรงนี้
+(function(){
+  var guides={
+    envelope:['🧧 เติมเงินด้วยซองอั่งเปา',[
+      'เข้าสู่ระบบก่อน แล้วกดปุ่มชื่อของเรา → เลือก “เติมเงิน”',
+      'เปิดแอป TrueMoney → ส่งซองของขวัญ → แบ่งเงินเท่ากัน 1 คน → ใส่ยอดเงิน',
+      'คัดลอกลิงก์ซอง\nตัวอย่าง: https://gift.truemoney.com/campaign/?v=xxxx',
+      'วางลิงก์ในช่อง “วางลิงก์ซองอั่งเปา” แล้วกด “ยืนยันการเติมเงิน” กดครั้งเดียวพอนะ',
+      'ระบบอ่านยอดจากซองให้เอง 1 บาท = 1 พ้อย\nถ้าขึ้นว่ายืนยันผลไม่ได้ ห้ามส่งซองใหม่ ให้ติดต่อร้านทาง LINE']],
+    slip:['📱 เติมเงินด้วยพร้อมเพย์',[
+      'เข้าสู่ระบบ → กดปุ่มชื่อของเรา → เลือก “เติมเงิน”',
+      'เลือกยอดเงินด่วน หรือพิมพ์ยอดเอง แล้วสร้าง QR',
+      'สแกน QR ด้วยแอปธนาคาร หรือโอนเข้าพร้อมเพย์ 099-748-2415\nตรวจชื่อผู้รับก่อนโอนทุกครั้ง',
+      'เลือกรูปสลิปเต็มใบที่เห็น QR บนสลิปชัด ๆ',
+      'กด “ตรวจสลิปและรับพ้อย” แล้วรอผล 1 บาท = 1 พ้อย']],
+    username:['🛒 ซื้อ Robux แบบชื่อผู้ใช้',[
+      'ไปที่หน้าสินค้า แล้วเลือกหมวด Robux Username',
+      'เลือกแพ็กเกจที่ต้องการ แล้วกด “ซื้อสินค้า” ดูราคาให้ดีนะ',
+      'ช่องแรก: กรอกชื่อผู้ใช้ Roblox (ชื่อหลัง @) เช่น mickeyshop\nไม่ต้องใส่รหัสผ่าน',
+      'ช่องที่สอง: วางลิงก์ซองอั่งเปาที่ยอดตรงกับราคาสินค้า\nตอนนี้การสั่งซื้อจ่ายด้วยซอง ไม่ได้หักจากพ้อย',
+      'กด “ตกลง” รอจนขึ้นว่าส่งคำสั่งซื้อแล้ว จากนั้นทักแชท LINE ของร้านเพื่อรับของ']],
+    idpass:['🔑 ซื้อ Robux แบบ ID-PASS',[
+      'ไปที่หน้าสินค้า แล้วเลือกหมวด Robux ID-Pass',
+      'เลือกแพ็กเกจที่ต้องการ แล้วกด “ซื้อสินค้า”',
+      'ช่องแรก: กรอกชื่อผู้ใช้ Roblox เท่านั้น\nห้ามกรอกรหัสผ่านในเว็บ',
+      'ช่องที่สอง: วางลิงก์ซองอั่งเปาที่ยอดตรงกับราคา แล้วกด “ตกลง”',
+      'ทักแชท LINE ของร้านพร้อมหลักฐาน แล้วส่งรหัสผ่านให้แอดมินในแชทร้าน']]
+  };
+  var $=function(id){return document.getElementById(id)},key,i;
+  function btn(text,fn){var b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b}
+  function menu(){
+    key=null;$('guideStep').hidden=true;$('guideMenu').hidden=false;
+    $('guideTitle').textContent='สวัสดีค้าบ ให้น้องเมฆสอนเรื่องอะไรดี?';
+  }
+  function show(){
+    var g=guides[key];
+    $('guideMenu').hidden=true;$('guideStep').hidden=false;
+    $('guideTitle').textContent=g[0];
+    $('guideCount').textContent='ขั้นที่ '+(i+1)+' จาก '+g[1].length;
+    $('guideText').textContent=g[1][i];
+    $('guidePrev').textContent=i?'ก่อนหน้า':'เลือกเรื่องอื่น';
+    $('guideNext').textContent=i<g[1].length-1?'ถัดไป':'เข้าใจแล้ว';
+  }
+  function pick(k){key=k;i=0;show()}
+  Object.keys(guides).forEach(function(k){$('guideMenu').append(btn(guides[k][0],function(){pick(k)}))});
+  $('guidePrev').onclick=function(){if(i){i--;show()}else menu()};
+  $('guideNext').onclick=function(){if(i<guides[key][1].length-1){i++;show()}else $('guide').close()};
+  $('guideClose').onclick=function(){$('guide').close()};
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-guide]');if(!t)return;
+    var k=t.dataset.guide;
+    if(k==='buy')k=/ID-PASS/.test(document.getElementById('shName').textContent)?'idpass':'username';
+    if(guides[k])pick(k);else menu();
+    $('guide').showModal();
+  });
+})();
+</script>
 </body>
 </html>
