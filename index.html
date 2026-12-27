@@ -138,6 +138,47 @@
             z-index: 1;
         }
 
+        /* ภาพพื้นหลังขยับเบา ๆ */
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: inherit;
+            animation: heroDrift 14s ease-in-out infinite alternate;
+        }
+
+        @keyframes heroDrift {
+            0% { transform: scale(1.04) translate(-1%, 0.6%); }
+            50% { transform: scale(1.09) translate(0.6%, -1%) rotate(0.5deg); }
+            100% { transform: scale(1.07) translate(1.2%, 0.4%) rotate(-0.4deg); }
+        }
+
+        .hero-fx { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+        .hero-fx i { position: absolute; font-style: normal; }
+        .hero-fx .bubble {
+            bottom: -60px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            background: radial-gradient(circle at 30% 30%, #fff 0 8%, rgba(255,255,255,0.25) 25%, rgba(115,194,251,0.18) 65%, rgba(255,200,221,0.45));
+            animation: bubbleUp linear infinite;
+        }
+        .hero-fx .star { color: #FFD700; text-shadow: 0 0 10px #fff, 0 0 18px #ffe566; animation: starTwinkle ease-in-out infinite; }
+        @keyframes bubbleUp {
+            0% { transform: translate(0, 0); opacity: 0; }
+            10% { opacity: 1; }
+            50% { transform: translate(28px, -55vh); }
+            100% { transform: translate(-18px, -115vh); opacity: 0; }
+        }
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.15) rotate(30deg); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero::after { animation: none; }
+            .hero-fx { display: none; }
+        }
+
         .hero-content {
             position: relative;
             z-index: 2;
@@ -1734,7 +1775,7 @@
         <div class="products-hero">
             <h2>บริการและสินค้า <span>ของเรา</span></h2>
             <p class="products-subtitle">พร้อมให้บริการทุกหมวดหมู่แล้ว !!</p>
-            <button type="button" class="back-home-btn" id="backHomeBtn">← กลับไปหน้าเมนู</button>
+            <button type="button" class="back-home-btn" id="backHomeBtn">ย้อนกลับ</button>
         </div>
         <div class="product-grid">
             <article class="product-card">
@@ -1766,7 +1807,7 @@
     <section id="viewShop" hidden>
   <div class="products-hero">
     <h2 id="shTitle">เลือกซื้อสินค้า <span>ของเรา</span></h2>
-    <a class="back-home-btn" href="#products" style="display:inline-block;text-decoration:none">← กลับไปหน้าสินค้า</a>
+    <a class="back-home-btn" href="#products" style="display:inline-block;text-decoration:none">ย้อนกลับ</a>
   </div>
   <div class="sh-tabs" id="shTabs"></div>
   <div id="shIdInfo" hidden>
@@ -1775,7 +1816,7 @@
       <a href="https://lin.ee/qmkxwPn" target="_blank" rel="noopener">💬 แอดมิน</a>
     </div>
     <div class="sh-notice"><b>📢 ประกาศสำคัญ</b>
-      <p>โรบัคพรีเมียมเติมได้เดือนละ 1 รอบ รอคิว 1-3 วันหลังสั่ง ส่วนโรบัคปกติเติมได้ไม่อั้น ใช้เวลา 10 นาที - 1 วันเมื่อมีสต๊อก หลังกดซื้อแล้วทักแชทร้านเพื่อความรวดเร็ว</p>
+      <p>โรบัคพรีเมียม: 1 ครั้ง/เดือน, รอคิว 1-3 วัน<br>โรบัคปกติ: ไม่อั้น, 10 นาที-1 วัน (มีสต๊อก)<br>กดซื้อแล้วทักแชทเพื่อความไว</p>
     </div>
   </div>
   <p class="sh-line" id="shLine">สั่งซื้อและสอบถามทาง <a href="https://lin.ee/qmkxwPn" target="_blank" rel="noopener">LINE ของร้าน</a></p>
@@ -1819,7 +1860,7 @@
             </div>
 
             <div class="profile-sub" id="profileInfo" hidden>
-                <button type="button" class="sub-back" data-back>← กลับ</button>
+                <button type="button" class="sub-back" data-back>ย้อนกลับ</button>
                 <h3>ข้อมูลส่วนตัว</h3>
                 <div class="info-line">ชื่อ: <span id="infoName">—</span></div>
                 <div class="info-line">อีเมล: <span id="infoEmail">—</span></div>
@@ -1827,7 +1868,7 @@
             </div>
 
             <div class="profile-sub" id="profileTopup" hidden>
-                <button type="button" class="sub-back" data-back>← กลับ</button>
+                <button type="button" class="sub-back" data-back>ย้อนกลับ</button>
                 <h3>เติมเงินเข้าบัญชี</h3>
                 <p class="topup-sub">เลือกช่องทางแล้วแจ้งแอดมินเพื่อเติมเงินได้เลย</p>
 
@@ -1864,7 +1905,7 @@
                         <span class="channel-chevron">›</span>
                     </button>
                 </div>
-                <button type="button" class="channel-back" id="channelBack" hidden>← กลับเลือกช่องทางเติมเงิน</button>
+                <button type="button" class="channel-back" id="channelBack" hidden>ย้อนกลับ</button>
                 <div class="packet-panel" id="trueMoneyPanel" hidden>
                     <div class="packet-head">
                         <span class="packet-icon">🧧</span>
@@ -1895,8 +1936,12 @@
                         <div class="qr-canvas" id="qrCanvas"></div>
                         <div class="qr-amount">ยอดเงิน ฿<span id="qrAmountShow">0</span></div>
                         <div class="qr-hint">สแกนด้วยแอปธนาคารหรือพร้อมเพย์ ที่เบอร์ 0997482415</div>
-                        <button type="button" class="channel-submit qr-paid" id="qrPaid">จ่ายสำเร็จแล้ว ✅</button>
+                        <button type="button" class="channel-submit qr-paid" id="qrPaid" hidden>จ่ายสำเร็จแล้ว ✅</button>
                     </div>
+                    <label for="slipFile">แนบสลิปหลังโอน (ได้พ้อยตามยอดในสลิป)</label>
+                    <input id="slipFile" type="file" accept="image/*">
+                    <button type="button" class="channel-submit" id="sendSlip">ตรวจสลิปและรับพ้อย</button>
+                    <div id="slipResult" style="white-space:pre-line;margin-top:8px"></div>
                     <div class="qr-success" id="qrSuccess" hidden>
                         ชำระเงินสำเร็จแล้ว
                         <span>แอดมินจะตรวจสอบยอดและเติมเงินเข้าบัญชีให้เร็ว ๆ นี้</span>
@@ -1906,7 +1951,7 @@
             </div>
 
             <div class="profile-sub" id="profileHelp" hidden>
-                <button type="button" class="sub-back" data-back>← กลับ</button>
+                <button type="button" class="sub-back" data-back>ย้อนกลับ</button>
                 <h3>ช่วยเหลือ?</h3>
                 <p class="help-text">ติดต่อแอดมินได้ผ่านปุ่ม "สั่งซื้อ / สอบถาม" ในหน้าสินค้า หรือทักตามช่องทางที่ร้านประกาศนะค้าบ 🩵</p>
             </div>
@@ -2661,6 +2706,40 @@
                 return changed;
             }
 
+            // ตรวจสลิปผ่าน Worker แล้วเติมพ้อยตามยอด (1 บาท = 1 พ้อย)
+            var SLIP_URL = 'https://mickey-slip.chgvg22.workers.dev';
+            var slipBtn = document.getElementById('sendSlip');
+            slipBtn.addEventListener('click', function () {
+                var s = getSession();
+                var input = document.getElementById('slipFile');
+                var out = document.getElementById('slipResult');
+                if (!s) { out.textContent = 'กรุณาเข้าสู่ระบบก่อนนะค้าบ'; return; }
+                if (!input.files[0]) { out.textContent = 'เลือกรูปสลิปก่อนนะค้าบ'; return; }
+                var data = new FormData();
+                data.append('slip', input.files[0]);
+                data.append('member', s.name + ' (' + s.email + ')');
+                slipBtn.disabled = true;
+                out.textContent = 'กำลังตรวจสลิป...';
+                fetch(SLIP_URL, { method: 'POST', body: data })
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) {
+                        if (d.status !== 'success') { out.textContent = '❌ ' + d.message; return; }
+                        var points = Math.floor(d.amount);
+                        var list = getAccounts();
+                        list.forEach(function (a) { if (a.email === s.email) { a.balance = (Number(a.balance) || 0) + points; } });
+                        saveAccounts(list);
+                        s.balance += points;
+                        setSession(s);
+                        document.getElementById('profileBalance').textContent = s.balance;
+                        document.getElementById('profileBalanceTopup').textContent = s.balance;
+                        recordTopup({ name: s.name, email: s.email, channel: 'สลิปพร้อมเพย์', amount: d.amount, detail: d.ref, status: 'done' });
+                        input.value = '';
+                        out.textContent = '✅ ตรวจสลิปผ่าน\nชื่อผู้โอน: ' + d.senderName + '\nเลขบัญชี: ' + d.senderAccount + '\nจำนวนเงิน: ' + d.amount + ' บาท\nได้รับ: ' + points + ' พ้อย';
+                    })
+                    .catch(function () { out.textContent = 'เชื่อมต่อระบบตรวจสลิปไม่ได้ กรุณาติดต่อร้าน'; })
+                    .then(function () { slipBtn.disabled = false; });
+            });
+
             function fnv1a64Hex(s) {
                 var h = 14695981039346656037n;
                 var p = 1099511628211n;
@@ -2907,7 +2986,7 @@
     <div class="sh-orders" id="histList"></div>
 </dialog>
 <dialog id="shDialog" class="sh-dialog">
-  <button type="button" class="sh-back" id="shClose">⏪ กลับไปหน้าก่อนหน้านี้</button>
+  <button type="button" class="sh-back" id="shClose">ย้อนกลับ</button>
   <div class="sh-cols">
   <div>
     <img id="shImg" alt="">
@@ -3141,5 +3220,34 @@ document.addEventListener('keydown',function(e){
   if(k==='F12'||(mod&&(e.shiftKey||e.altKey)&&/^Key[IJC]$/.test(k))||(mod&&/^Key[US]$/.test(k)))e.preventDefault();
 });
 </script>
+<script>
+// ฟองสบู่และดาววิบวับบนหน้าแรก
+(function(){
+  var hero=document.querySelector('.hero'); if(!hero)return;
+  var fx=document.createElement('div'); fx.className='hero-fx';
+  function add(cls,css,text){var e=document.createElement('i');e.className=cls;e.style.cssText=css;e.textContent=text||'';fx.appendChild(e)}
+  function r(a,b){return a+Math.random()*(b-a)}
+  for(var i=0;i<14;i++){var d=r(12,44);add('bubble','left:'+r(0,98)+'%;width:'+d+'px;height:'+d+'px;animation-duration:'+r(9,18)+'s;animation-delay:-'+r(0,18)+'s')}
+  for(var j=0;j<16;j++)add('star','left:'+r(2,96)+'%;top:'+r(3,92)+'%;font-size:'+r(10,22)+'px;animation-duration:'+r(2,5)+'s;animation-delay:-'+r(0,5)+'s','✦');
+  hero.appendChild(fx);
+})();
+</script>
+<style>
+/* ปุ่มย้อนกลับแบบใหม่ */
+html body .back-home-btn,html body .sub-back,html body .channel-back,html body .sh-back{display:inline-flex!important;align-items:center;gap:10px;width:auto;padding:8px 22px 8px 8px;border-radius:999px;border:2px solid #fff;background:linear-gradient(135deg,#FFE3EF,#D8EEFF);color:#1E6FB8;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;box-shadow:0 6px 16px rgba(30,111,184,.22);transition:transform .2s,box-shadow .2s}
+html body .back-home-btn::before,html body .sub-back::before,html body .channel-back::before,html body .sh-back::before{content:'‹';display:grid;place-items:center;width:30px;height:30px;padding-bottom:4px;border-radius:50%;background:linear-gradient(135deg,#1E6FB8,#73C2FB);color:#fff;font-size:24px;line-height:1}
+html body .back-home-btn:hover,html body .sub-back:hover,html body .channel-back:hover,html body .sh-back:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(30,111,184,.3)}
+html body .back-home-btn:active,html body .sub-back:active,html body .channel-back:active,html body .sh-back:active{transform:scale(.96)}
+html body .back-home-btn:focus-visible,html body .sub-back:focus-visible,html body .channel-back:focus-visible,html body .sh-back:focus-visible{outline:3px solid #73C2FB;outline-offset:2px}
+</style>
+<style>
+/* ปุ่มย้อนกลับ: แวววาว */
+html body .back-home-btn,html body .sub-back,html body .channel-back,html body .sh-back{position:relative;overflow:hidden;padding:9px 20px 9px 9px;color:#fff;border:3px solid #fff;background:linear-gradient(120deg,#FF9EC4,#B9A6FF,#73C2FB,#FF9EC4);background-size:300% 100%;text-shadow:0 1px 3px rgba(40,60,130,.45);box-shadow:0 0 0 2px #FFC8DD,0 8px 20px rgba(150,130,240,.4);animation:backFlow 6s linear infinite}
+html body .back-home-btn::before,html body .sub-back::before,html body .channel-back::before,html body .sh-back::before{background:#fff;color:#E5679C;text-shadow:none;animation:backNudge 1.2s ease-in-out infinite}
+html body .back-home-btn::after,html body .sub-back::after,html body .channel-back::after,html body .sh-back::after{content:'🎀';font-size:16px;text-shadow:none}
+@keyframes backFlow{to{background-position:-300% 0}}
+@keyframes backNudge{50%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){html body .back-home-btn,html body .sub-back,html body .channel-back,html body .sh-back,html body .back-home-btn::before,html body .sub-back::before,html body .channel-back::before,html body .sh-back::before{animation:none}}
+</style>
 </body>
 </html>
