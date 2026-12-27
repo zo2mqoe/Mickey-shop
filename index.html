@@ -81,54 +81,185 @@
   .btn-discord { color: var(--text); background: #fff; border: 2px solid var(--primary); }
   .btn-discord:hover { background: var(--bg); }
   #message { min-height: 1.5em; margin-top: 8px; color: #c0392b; }
+  [hidden] { display: none !important; }
+  .link { display: inline-block; margin-top: 14px; color: var(--primary-dark); }
 </style>
 </head>
 <body>
 
 <header>
-  <a href="#" class="logo">🫧 SKY <span>SHOP</span></a>
+  <a href="#register" class="logo">🫧 SKY <span>SHOP</span></a>
   <nav>
-    <a href="#">หน้าแรก</a>
-    <a href="#">สินค้าและบริการต่างๆ</a>
-    <a href="#" class="btn-login">เข้าสู่ระบบ →</a>
+    <a href="#home">หน้าแรก</a>
+    <a href="#login" class="btn-login">เข้าสู่ระบบ →</a>
   </nav>
 </header>
 
 <main>
   <h1>SKY <span>SHOP</span></h1>
-  <p class="subtitle">สมัครสมาชิก เพื่อรับประสบการณ์ใช้บริการที่ดีที่สุดของเรา!</p>
+  <p class="subtitle" id="subtitle"></p>
 
-  <form id="registerForm">
-    <input type="text" name="username" placeholder="ชื่อผู้ใช้งาน" aria-label="ชื่อผู้ใช้งาน" autocomplete="username" required>
-    <input type="text" name="nickname" placeholder="ชื่อเล่นของคุณ" aria-label="ชื่อเล่นของคุณ" required>
-    <input type="email" name="email" placeholder="อีเมล @" aria-label="อีเมล" autocomplete="email" required>
+  <form id="form">
+    <input class="acct" name="username" autocomplete="username" placeholder="ชื่อผู้ใช้งาน" aria-label="ชื่อผู้ใช้งาน" required>
+    <input class="reg" name="nickname" placeholder="ชื่อเล่นของคุณ" aria-label="ชื่อเล่นของคุณ" required>
+    <input class="reg" type="email" name="email" placeholder="อีเมล @" aria-label="อีเมล" required>
+    <button type="button" class="reg" id="sendCode">ส่งรหัสยืนยันไปที่อีเมล</button>
+    <input class="reg" name="code" inputmode="numeric" maxlength="6" placeholder="รหัส 6 หลัก" aria-label="รหัส 6 หลัก" required style="margin-top:10px">
     <div class="row">
-      <input type="password" id="password" name="password" placeholder="รหัสผ่าน" aria-label="รหัสผ่าน" autocomplete="new-password" minlength="8" required>
-      <input type="password" id="confirm" placeholder="ยืนยันรหัสผ่าน" aria-label="ยืนยันรหัสผ่าน" autocomplete="new-password" required>
+      <input class="acct" type="password" name="password" placeholder="รหัสผ่าน" aria-label="รหัสผ่าน" minlength="8" required>
+      <input class="reg" type="password" name="confirm" placeholder="ยืนยันรหัสผ่าน" aria-label="ยืนยันรหัสผ่าน" required>
     </div>
-    <button type="submit">สมัครสมาชิก</button>
+    <button type="submit" id="submit"></button>
     <p id="message" role="status"></p>
     <div class="divider">หรือ</div>
-    <!-- ใส่ลิงก์ OAuth2 จาก Discord Developer Portal แทน # -->
-    <a href="#" class="btn-discord">เข้าสู่ระบบด้วย Discord</a>
+    <a href="#" class="btn-discord" id="discord">เข้าสู่ระบบด้วย Discord</a>
+    <a class="link" id="switch"></a>
+    <p><a class="link" href="#forgot">ลืมรหัสผ่าน?</a></p>
   </form>
+
+  <form id="forgot" hidden>
+    <input type="email" id="femail" placeholder="อีเมลที่ใช้สมัคร" aria-label="อีเมล" required>
+    <input id="fcode" inputmode="numeric" maxlength="6" placeholder="รหัส 6 หลัก" aria-label="รหัส 6 หลัก" hidden>
+    <input type="password" id="fpass" minlength="8" placeholder="รหัสผ่านใหม่" aria-label="รหัสผ่านใหม่" hidden>
+    <button id="fbtn">ส่งรหัส 6 หลัก</button>
+    <p id="fmsg" role="status"></p>
+    <a class="link" href="#login">กลับไปเข้าสู่ระบบ</a>
+  </form>
+
+  <section id="home" hidden>
+    <h2 id="hello"></h2>
+    <button id="logout">ออกจากระบบ</button>
+  </section>
+  <p class="subtitle" style="margin-top:16px">เวอร์ชันทดลอง: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น ห้ามใช้รหัสผ่านจริง</p>
 </main>
 
 <script>
-  const form = document.getElementById('registerForm');
-  const message = document.getElementById('message');
+  const $ = (id) => document.getElementById(id);
+  const form = $('form');
+  let memory = {};
 
-  form.addEventListener('submit', (e) => {
+  // ใช้หน่วยความจำแทน หากเบราว์เซอร์ไม่ให้ใช้ localStorage
+  function read(key) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch { return memory[key] ?? null; }
+  }
+  function write(key, value) {
+    memory[key] = value;
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  }
+
+  function show() {
+    const users = read('users') || {};
+    const user = users[read('current')];
+    const login = location.hash === '#login';
+    const forgot = !user && location.hash === '#forgot';
+    form.hidden = !!user || forgot;
+    form.username.placeholder = login ? 'อีเมล หรือชื่อผู้ใช้' : 'ชื่อผู้ใช้งาน';
+    $('forgot').hidden = !forgot;
+    resetForgot();
+    $('home').hidden = !user;
+    $('subtitle').textContent = user ? '' : login ? 'เข้าสู่ระบบบัญชีของคุณ' : 'สมัครสมาชิก เพื่อรับประสบการณ์ใช้บริการที่ดีที่สุดของเรา!';
+    if (user) $('hello').textContent = 'สวัสดี ' + user.nickname;
+    document.querySelectorAll('.reg').forEach((el) => { el.hidden = el.disabled = login; });
+    $('submit').textContent = login ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
+    $('switch').textContent = login ? 'ยังไม่มีบัญชี? สมัครสมาชิก' : 'มีบัญชีแล้ว? เข้าสู่ระบบ';
+    $('switch').href = login ? '#register' : '#login';
+    $('message').textContent = '';
+    if (forgot) $('subtitle').textContent = 'ตั้งรหัสผ่านใหม่';
+    if (login) form.username.value = read('lastUser') || '';
+  }
+
+  let sent = null, verified = false;
+  function resetForgot() {
+    sent = null; verified = false;
+    $('forgot').reset();
+    $('fcode').hidden = $('fpass').hidden = true;
+    $('femail').readOnly = false;
+    $('fbtn').textContent = 'ส่งรหัส 6 หลัก';
+    $('fmsg').textContent = '';
+  }
+  $('forgot').onsubmit = async (e) => {
     e.preventDefault();
-    if (form.password.value !== document.getElementById('confirm').value) {
-      message.style.color = '#c0392b';
-      message.textContent = 'รหัสผ่านไม่ตรงกัน';
-      return;
+    const users = read('users') || {};
+    const say = (text) => { $('fmsg').textContent = text; };
+    if (!sent) {
+      const name = Object.keys(users).find((n) => users[n].email.toLowerCase() === $('femail').value.toLowerCase());
+      if (!name) return say('ไม่พบอีเมลนี้ในเบราว์เซอร์นี้');
+      sent = { name, code: String(Math.floor(Math.random() * 1000000)).padStart(6, '0') };
+      $('femail').readOnly = true;
+      $('fcode').hidden = false;
+      $('fbtn').textContent = 'ยืนยันรหัส';
+      return say('โหมดจำลอง (ไม่ได้ส่งอีเมลจริง) รหัสคือ ' + sent.code);
     }
-    // ตัวอย่างเท่านั้น: ยังไม่ได้ส่งข้อมูลไปเซิร์ฟเวอร์
-    message.style.color = '#1e8449';
-    message.textContent = 'ข้อมูลถูกต้อง (ยังไม่ได้เชื่อมต่อระบบหลังบ้าน)';
+    if (!verified) {
+      if ($('fcode').value !== sent.code) return say('รหัสไม่ถูกต้อง');
+      verified = true;
+      $('fcode').hidden = true;
+      $('fpass').hidden = false;
+      $('fbtn').textContent = 'บันทึกรหัสผ่านใหม่';
+      return say('');
+    }
+    const value = $('fpass').value;
+    if (value.length < 8) return say('รหัสผ่านต้องยาวอย่างน้อย 8 ตัว');
+    users[sent.name].password = await hash(sent.name + ':' + value);
+    write('users', users);
+    write('lastUser', sent.name);
+    await savePassword(sent.name, value);
+    location.hash = '#login';
+  };
+  async function savePassword(id, password) {
+    try {
+      if (window.PasswordCredential) await navigator.credentials.store(new PasswordCredential({ id, password }));
+    } catch {}
+  }
+
+  async function hash(text) {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  let signup = null;
+  $('sendCode').onclick = () => {
+    if (!form.email.reportValidity()) return;
+    signup = { email: form.email.value.toLowerCase(), code: String(Math.floor(Math.random() * 1000000)).padStart(6, '0') };
+    $('message').textContent = 'โหมดจำลอง (ไม่ได้ส่งอีเมลจริง) รหัสคือ ' + signup.code;
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const login = location.hash === '#login';
+    const d = Object.fromEntries(new FormData(form));
+    let name = d.username.trim().toLowerCase();
+    const users = read('users') || {};
+    if (login && name.includes('@')) name = Object.keys(users).find((n) => users[n].email.toLowerCase() === name) || name;
+    const fail = (text) => { $('message').textContent = text; };
+    const password = await hash(name + ':' + d.password);
+    const exists = Object.hasOwn(users, name);
+
+    if (login) {
+      if (!exists || users[name].password !== password) return fail('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+    } else {
+      if (!/^[a-z0-9_]{3,20}$/.test(name)) return fail('ชื่อผู้ใช้ต้องเป็น a-z, 0-9 หรือ _ ยาว 3-20 ตัว');
+      if (d.password !== d.confirm) return fail('รหัสผ่านไม่ตรงกัน');
+      if (exists) return fail('ชื่อผู้ใช้นี้ถูกใช้แล้ว');
+      if (!signup || signup.email !== d.email.toLowerCase() || signup.code !== d.code) return fail('รหัสยืนยันอีเมลไม่ถูกต้อง');
+      if (Object.values(users).some((u) => u.email.toLowerCase() === signup.email)) return fail('อีเมลนี้ถูกใช้แล้ว');
+      signup = null;
+      users[name] = { nickname: d.nickname.trim(), email: d.email, password };
+      write('users', users);
+    }
+    write('current', name);
+    write('lastUser', name);
+    await savePassword(name, d.password);
+    form.reset();
+    show();
   });
+
+  $('discord').onclick = (e) => {
+    e.preventDefault();
+    $('message').textContent = 'การเข้าสู่ระบบด้วย Discord ต้องใช้เวอร์ชันที่มีเซิร์ฟเวอร์';
+  };
+  $('logout').onclick = () => { write('current', null); show(); };
+  window.addEventListener('hashchange', show);
+  show();
 </script>
 </body>
 </html>
