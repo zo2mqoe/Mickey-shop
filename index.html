@@ -178,9 +178,7 @@
     <p class="pay" id="payInfo"></p>
     <input name="contact" maxlength="100" placeholder="ชื่อในเกม หรือช่องทางติดต่อ" aria-label="ชื่อในเกม หรือช่องทางติดต่อ" required>
     <p>ห้ามกรอกรหัสผ่านเกม</p>
-    <input name="voucher" type="url" placeholder="ลิงก์ซองของขวัญ TrueMoney" aria-label="ลิงก์ซองของขวัญ TrueMoney">
-    <p>หรือ</p>
-    <label>แนบสลิป (PNG/JPG ไม่เกิน 2MB)<input type="file" name="slip" accept="image/png,image/jpeg"></label>
+    <input name="voucher" type="url" placeholder="ลิงก์ซองของขวัญ TrueMoney" aria-label="ลิงก์ซองของขวัญ TrueMoney" pattern="https://gift\.truemoney\.com/campaign/?\?v=[A-Za-z0-9]{10,64}" title="วางลิงก์ซองของขวัญ TrueMoney" required>
     <button type="submit">ยืนยันคำสั่งซื้อ</button>
     <button type="button" class="cancel" onclick="this.closest('dialog').close()">ปิด</button>
     <p id="orderMessage" role="status"></p>
@@ -361,15 +359,11 @@
     $('orderForm').reset();
     $('orderMessage').textContent = '';
     $('orderName').textContent = `${p.name} — ${p.price} บาท`;
-    $('payInfo').textContent = 'โหมดจำลอง: ห้ามโอนเงินจริง';
+    $('payInfo').textContent = 'โหมดจำลอง: ห้ามใส่ลิงก์ซองจริง ใช้ลิงก์ทดลอง https://gift.truemoney.com/campaign/?v=test123456';
     $('order').showModal();
   }
   $('orderForm').onsubmit = (e) => {
     e.preventDefault();
-    if (!e.target.voucher.value && !e.target.slip.files[0]) {
-      $('orderMessage').textContent = 'ใส่ลิงก์ซอง หรือแนบสลิป';
-      return;
-    }
     const all = read('orders') || [];
     all.unshift({ user: read('current'), name: selected.name, price: selected.price, contact: e.target.contact.value,
       no: all.length + 1, created: Date.now() });
