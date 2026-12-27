@@ -192,9 +192,6 @@
     <input class="acct" name="username" autocomplete="username" placeholder="ชื่อผู้ใช้งาน" aria-label="ชื่อผู้ใช้งาน" required>
     <input class="reg" name="nickname" placeholder="ชื่อเล่นของคุณ" aria-label="ชื่อเล่นของคุณ" required>
     <input class="reg" type="email" name="email" placeholder="อีเมล @" aria-label="อีเมล" required>
-    <button type="button" class="reg" id="sendCode">ส่งรหัสยืนยันไปที่อีเมล</button>
-    <img class="sticker" data-img="verify-email" alt="ยืนยันในเมลด้วยครับ" id="mailHint" hidden>
-    <input class="reg" name="code" inputmode="numeric" maxlength="6" placeholder="รหัส 6 หลัก" aria-label="รหัส 6 หลัก" required style="margin-top:10px">
     <div class="row">
       <input class="acct" type="password" name="password" placeholder="รหัสผ่าน" aria-label="รหัสผ่าน" minlength="8" required>
       <input class="reg" type="password" name="confirm" placeholder="ยืนยันรหัสผ่าน" aria-label="ยืนยันรหัสผ่าน" required>
@@ -202,22 +199,13 @@
     <button type="submit" id="submit"></button>
     <a class="outline" id="switch"></a>
     <p id="message" role="status"></p>
-    <div class="divider">หรือ</div>
-    <a href="#" class="btn-discord" id="discord">เข้าสู่ระบบด้วย Discord</a>
     <p><a class="link" href="#forgot">ลืมรหัสผ่าน?</a></p>
   </form>
 
   <form id="forgot" hidden>
-    <input type="email" id="femail" placeholder="อีเมลที่ใช้สมัคร" aria-label="อีเมล" required>
-    <img class="sticker" data-img="ask-code" alt="ขอรหัส 6 หลักครับ" id="codePic" hidden>
-    <input id="fcode" inputmode="numeric" maxlength="6" placeholder="รหัส 6 หลัก" aria-label="รหัส 6 หลัก" hidden>
-    <input type="password" id="fpass" minlength="8" placeholder="รหัสผ่านใหม่" aria-label="รหัสผ่านใหม่" hidden>
-    <button id="fbtn">ส่งรหัส 6 หลัก</button>
-    <p id="fmsg" role="status"></p>
+    <p>กรุณาติดต่อร้านทาง <a class="link" href="https://lin.ee/qmkxwPn" target="_blank" rel="noopener">LINE ของร้าน</a> เพื่อรีเซ็ตรหัสผ่าน</p>
     <a class="link" href="#login">กลับไปเข้าสู่ระบบ</a>
   </form>
-
-  <p class="subtitle" style="margin-top:16px">เวอร์ชันทดลอง: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น ห้ามใช้รหัสผ่านจริง</p>
 </main>
 
 <footer>
@@ -262,20 +250,16 @@
   }
 
   function show() {
-    const users = read('users') || {};
-    const user = users[read('current')];
+    const user = read('token') ? read('me') : null;
     const login = location.hash === '#login';
     const forgot = !user && location.hash === '#forgot';
     $('auth').textContent = user ? 'ออกจากระบบ' : 'เข้าสู่ระบบ →';
     form.hidden = !!user || forgot;
-    $('mailHint').hidden = true;
     form.username.placeholder = login ? 'อีเมล หรือชื่อผู้ใช้' : 'ชื่อผู้ใช้งาน';
     $('forgot').hidden = !forgot;
-    resetForgot();
     $('subtitle').textContent = user ? '' : login ? 'เข้าสู่ระบบบัญชีของคุณ' : 'สมัครสมาชิก เพื่อรับประสบการณ์ใช้บริการที่ดีที่สุดของเรา!';
     $('greet').textContent = user ? 'สวัสดี ' + user.nickname : 'ยินดีต้อนรับสู่ร้านของเรา ✨';
     $('heroLogin').hidden = !!user;
-    $('members').textContent = Object.keys(users).length;
     document.querySelectorAll('.reg').forEach((el) => { el.hidden = el.disabled = login; });
     $('submit').textContent = login ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
     $('switch').textContent = login ? 'สมัครสมาชิก' : 'มีบัญชีแล้ว? เข้าสู่ระบบ';
@@ -297,103 +281,60 @@
     if (login) form.username.value = read('lastUser') || '';
   }
 
-  let sent = null, verified = false;
-  function resetForgot() {
-    sent = null; verified = false;
-    $('forgot').reset();
-    $('fcode').hidden = $('fpass').hidden = $('codePic').hidden = true;
-    $('femail').readOnly = false;
-    $('fbtn').textContent = 'ส่งรหัส 6 หลัก';
-    $('fmsg').textContent = '';
-  }
-  $('forgot').onsubmit = async (e) => {
-    e.preventDefault();
-    const users = read('users') || {};
-    const say = (text) => { $('fmsg').textContent = text; };
-    if (!sent) {
-      const name = Object.keys(users).find((n) => users[n].email.toLowerCase() === $('femail').value.toLowerCase());
-      if (!name) return say('ไม่พบอีเมลนี้ในเบราว์เซอร์นี้');
-      sent = { name, code: String(Math.floor(Math.random() * 1000000)).padStart(6, '0') };
-      $('femail').readOnly = true;
-      $('fcode').hidden = false;
-      $('codePic').hidden = false;
-      $('fbtn').textContent = 'ยืนยันรหัส';
-      return say('โหมดจำลอง (ไม่ได้ส่งอีเมลจริง) รหัสคือ ' + sent.code);
-    }
-    if (!verified) {
-      if ($('fcode').value !== sent.code) return say('รหัสไม่ถูกต้อง');
-      verified = true;
-      $('fcode').hidden = true;
-      $('fpass').hidden = false;
-      $('fbtn').textContent = 'บันทึกรหัสผ่านใหม่';
-      return say('');
-    }
-    const value = $('fpass').value;
-    if (value.length < 8) return say('รหัสผ่านต้องยาวอย่างน้อย 8 ตัว');
-    users[sent.name].password = await hash(sent.name + ':' + value);
-    write('users', users);
-    write('lastUser', sent.name);
-    await savePassword(sent.name, value);
-    location.hash = '#login';
-  };
-  async function savePassword(id, password) {
+  const API = 'https://mickey-shop.chgvg22.workers.dev';
+  let myList = [];
+  async function api(path, body) {
+    const token = read('token');
+    const headers = {};
+    if (body) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = 'Bearer ' + token;
+    let res;
     try {
-      if (window.PasswordCredential) await navigator.credentials.store(new PasswordCredential({ id, password }));
-    } catch {}
+      res = await fetch(API + path, { method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body) });
+    } catch { throw new Error('เชื่อมต่อร้านไม่ได้ กรุณาลองใหม่'); }
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && token) { logout(); }
+    if (!res.ok) throw new Error(data.error || 'เกิดข้อผิดพลาด กรุณาลองใหม่');
+    return data;
   }
-
+  function logout() {
+    write('token', null); write('me', null); myList = [];
+    location.hash = '#login';
+    show();
+  }
+  // แปลงรหัสผ่านก่อนส่ง เซิร์ฟเวอร์จะไม่ได้รับรหัสผ่านจริง
   async function hash(text) {
-    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey('raw', enc.encode(text), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('mickey-shop'), iterations: 200000 }, key, 256);
+    return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join('');
   }
-
-  let signup = null;
-  $('sendCode').onclick = () => {
-    if (!form.email.reportValidity()) return;
-    signup = { email: form.email.value.toLowerCase(), code: String(Math.floor(Math.random() * 1000000)).padStart(6, '0') };
-    $('mailHint').hidden = false;
-    $('message').textContent = 'โหมดจำลอง (ไม่ได้ส่งอีเมลจริง) รหัสคือ ' + signup.code;
-  };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const login = location.hash === '#login';
     const d = Object.fromEntries(new FormData(form));
-    let name = d.username.trim().toLowerCase();
-    const users = read('users') || {};
-    if (login && name.includes('@')) name = Object.keys(users).find((n) => users[n].email.toLowerCase() === name) || name;
     const fail = (text) => { $('message').textContent = text; };
-    const password = await hash(name + ':' + d.password);
-    const exists = Object.hasOwn(users, name);
-
-    if (login) {
-      if (!exists || users[name].password !== password) return fail('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
-    } else {
-      if (!/^[a-z0-9_]{3,20}$/.test(name)) return fail('ชื่อผู้ใช้ต้องเป็น a-z, 0-9 หรือ _ ยาว 3-20 ตัว');
-      if (d.password !== d.confirm) return fail('รหัสผ่านไม่ตรงกัน');
-      if (exists) return fail('ชื่อผู้ใช้นี้ถูกใช้แล้ว');
-      if (!signup || signup.email !== d.email.toLowerCase() || signup.code !== d.code) return fail('รหัสยืนยันอีเมลไม่ถูกต้อง');
-      if (Object.values(users).some((u) => u.email.toLowerCase() === signup.email)) return fail('อีเมลนี้ถูกใช้แล้ว');
-      signup = null;
-      users[name] = { nickname: d.nickname.trim(), email: d.email, password };
-      write('users', users);
-    }
-    write('current', name);
-    write('lastUser', name);
-    await savePassword(name, d.password);
-    form.reset();
-    show();
+    if (!login && d.password !== d.confirm) return fail('รหัสผ่านไม่ตรงกัน');
+    $('submit').disabled = true;
+    fail('กำลังดำเนินการ...');
+    try {
+      const { token, user } = await api(login ? '/login' : '/register', {
+        username: d.username.trim().toLowerCase(), password: await hash(d.password),
+        nickname: (d.nickname || '').trim(), email: (d.email || '').trim().toLowerCase(),
+      });
+      write('token', token); write('me', user); write('lastUser', user.name);
+      form.reset();
+      location.hash = '#home';
+      show();
+    } catch (err) { fail(err.message); }
+    finally { $('submit').disabled = false; }
   });
-
-  $('discord').onclick = (e) => {
-    e.preventDefault();
-    $('message').textContent = 'การเข้าสู่ระบบด้วย Discord ต้องใช้เวอร์ชันที่มีเซิร์ฟเวอร์';
-  };
+  $('forgot').onsubmit = (e) => e.preventDefault();
   $('auth').onclick = (e) => {
-    if (!read('current')) return;
+    if (!read('token')) return;
     e.preventDefault();
-    write('current', null);
-    location.hash = '#login';
-    show();
+    api('/logout', {}).catch(() => {});
+    logout();
   };
   // แก้รายการสินค้าและช่องทางติดต่อตรงนี้ (cat ต้องตรงกับชื่อลิงก์ท้ายเว็บ)
   const products = [{"id": 100, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "10 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 5}, {"id": 101, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "20 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 9}, {"id": 102, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "50 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 21}, {"id": 103, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "100 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 39}, {"id": 104, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "120 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 45}, {"id": 105, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "150 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 55}, {"id": 106, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "160 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 59}, {"id": 107, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "200 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 72}, {"id": 108, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "240 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 85}, {"id": 109, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "250 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 89}, {"id": 110, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "280 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 99}, {"id": 111, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "300 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 105}, {"id": 112, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "320 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 112}, {"id": 113, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "350 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 120}, {"id": 114, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "400 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 135}, {"id": 115, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "500 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 155}];
@@ -447,7 +388,7 @@
   }
   let selected = null;
   function openOrder(p) {
-    if (!read('current')) { location.hash = '#login'; return; }
+    if (!read('token')) { location.hash = '#login'; return; }
     selected = p;
     $('orderForm').reset();
     $('orderMessage').textContent = '';
@@ -455,56 +396,20 @@
     input.placeholder = p.cat === 'ตกแต่ง Discord' ? 'ชื่อผู้ใช้ Discord และชื่อกรอบ/เอฟเฟกต์ที่ต้องการ' : p.cat === 'Discord Nitro' ? 'ชื่อผู้ใช้ Discord' : 'ชื่อผู้ใช้ Roblox (ชื่อหลัง @)';
     input.setAttribute('aria-label', input.placeholder);
     $('orderName').textContent = `${p.name} — ${p.price} บาท`;
-    $('payInfo').textContent = 'โหมดจำลอง: ห้ามใส่ลิงก์ซองจริง ใช้ลิงก์ทดลอง https://gift.truemoney.com/campaign/?v=test123456';
+    $('payInfo').textContent = 'สร้างซองของขวัญ TrueMoney ให้ตรงกับราคา แล้ววางลิงก์ด้านล่าง';
     $('order').showModal();
   }
-  const WEBHOOK = '';
-  // ใส่ URL ของ Cloudflare Worker ตรงนี้ เช่น 'https://mickey.ชื่อคุณ.workers.dev' (ไม่ต้องมี / ท้าย)
-  const API = 'https://mickey-shop.chgvg22.workers.dev';
   $('orderForm').onsubmit = async (e) => {
     e.preventDefault();
-    const f = e.target, item = selected, button = f.querySelector('button[type="submit"]');
-    const user = read('current');
-    const info = (read('users') || {})[user] || {};
-    const order = { user, name: item.name, price: item.price, contact: f.contact.value.trim(), created: Date.now() };
+    const f = e.target, button = f.querySelector('button[type="submit"]');
     button.disabled = true;
     $('orderMessage').textContent = 'กำลังส่งคำสั่งซื้อ...';
     try {
-      const res = API ? await fetch(API + '/order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: item.name, price: item.price, contact: order.contact, member: `${user} (${info.email || '-'})`, voucher: f.voucher.value }),
-      }) : await fetch(WEBHOOK, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          allowed_mentions: { parse: [] },
-          embeds: [{
-            title: '🛒 มีคำสั่งซื้อใหม่',
-            color: 0x38a9f0,
-            fields: [
-              { name: 'สินค้า', value: item.name, inline: true },
-              { name: 'ราคา', value: item.price + ' บาท', inline: true },
-              { name: item.cat === 'ตกแต่ง Discord' ? 'Discord / ของที่ต้องการ' : item.cat === 'Discord Nitro' ? 'ชื่อ Discord' : 'ชื่อ Roblox', value: order.contact || '-' },
-              { name: 'สมาชิก', value: `${user} (${info.email || '-'})` },
-              { name: 'ลิงก์ซอง TrueMoney', value: f.voucher.value },
-            ],
-            timestamp: new Date(order.created).toISOString(),
-          }],
-        }),
-      });
-      if (!res.ok) throw new Error(res.status);
-      if (API) order.id = (await res.json()).id;
-      const all = read('orders') || [];
-      all.unshift({ ...order, no: all.length + 1 });
-      write('orders', all);
+      await api('/order', { product: selected.id, contact: f.contact.value.trim(), voucher: f.voucher.value.trim() });
       $('order').close();
       location.hash = '#orders';
-    } catch {
-      $('orderMessage').textContent = 'ส่งคำสั่งซื้อไม่สำเร็จ กรุณาลองใหม่ หรือติดต่อร้านทาง LINE';
-    } finally {
-      button.disabled = false;
-    }
+    } catch (err) { $('orderMessage').textContent = err.message; }
+    finally { button.disabled = false; }
   };
   function orderCard(o, rows) {
     const card = document.createElement('div');
@@ -517,7 +422,7 @@
     return card;
   }
   function showOrders() {
-    const mine = (read('orders') || []).filter((o) => o.user === read('current'));
+    const mine = myList;
     $('myOrders').replaceChildren(...mine.map((o) => {
       const p = products.find((x) => x.name === o.name) || {};
       const card = orderCard({ icon: p.icon, title: o.name }, [
@@ -535,19 +440,14 @@
       return card;
     }));
   }
-  // ถามเซิร์ฟเวอร์ว่าออเดอร์ไหนส่งของแล้ว
   async function refreshStatus() {
-    if (!API || location.hash !== '#orders') return;
-    const ids = (read('orders') || []).filter((o) => o.user === read('current') && o.id && o.status !== 'sent').map((o) => o.id);
-    if (!ids.length) return;
+    if (!read('token') || location.hash !== '#orders') return;
     try {
-      const { sent } = await (await fetch(API + '/status?ids=' + ids.slice(0, 50).join(','))).json();
-      if (!sent.length) return;
-      write('orders', (read('orders') || []).map((o) => sent.includes(o.id) ? { ...o, status: 'sent' } : o));
+      myList = (await api('/orders')).orders;
       if (location.hash === '#orders') showOrders();
     } catch {}
   }
-  setInterval(refreshStatus, 15000);
+  setInterval(refreshStatus, 20000);
   window.addEventListener('hashchange', refreshStatus);
   function showFeatured(list, link) {
     document.getElementById('featured').replaceChildren(...list.filter((p) => p.price).slice(0, 4).map((p) => {
@@ -576,6 +476,7 @@
   window.addEventListener('hashchange', show);
   show();
   refreshStatus();
+  api('/stats').then((s) => { $('members').textContent = s.members; }).catch(() => {});
 </script>
 </body>
 </html>
