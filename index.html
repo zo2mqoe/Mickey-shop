@@ -103,12 +103,28 @@
   .order dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 10px; }
   .order dt { color: var(--muted); }
   .order dd { overflow-wrap: anywhere; }
+  .home { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  .hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-around; gap: 24px; padding: 48px 0; text-align: center; }
+  .hero h1 { font-size: clamp(3rem, 10vw, 6rem); line-height: 1.05; }
+  .hero h1 span { display: block; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 20px; }
+  .actions a { padding: 12px 24px; border-radius: 12px; border: 2px solid var(--primary); text-decoration: none; color: var(--primary-dark); background: #fff; font-weight: 600; }
+  .actions a.main { background: var(--primary); color: #fff; }
+  #mascot { width: 240px; height: 240px; border-radius: 50%; display: grid; place-content: center; font-size: 5rem; cursor: grab; touch-action: none; user-select: none; position: relative; z-index: 2;
+    background: radial-gradient(circle at 30% 30%, #fff, #bfe6ff 55%, #6cc3f7); box-shadow: 0 16px 40px rgba(56,169,240,.35); }
+  #mascot small { display: block; font-size: 1rem; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .tile { display: block; text-align: center; padding: 24px; border-radius: 18px; text-decoration: none; color: var(--text); background: linear-gradient(145deg, #fff, #cdeafd); box-shadow: 0 8px 24px rgba(56,169,240,.18); }
+  .tile b { display: block; font-size: 1.25rem; }
+  .tile i { display: block; font-size: 2.8rem; font-style: normal; }
+  .home h2 { margin: 32px 0 12px; color: var(--primary-dark); }
+  a.item { text-decoration: none; color: var(--text); text-align: center; }
 </style>
 </head>
 <body>
 
 <header>
-  <a href="#register" class="logo">🫧 SKY <span>SHOP</span></a>
+  <a href="#home" class="logo">🫧 SKY <span>SHOP</span></a>
   <nav>
     <a href="#home">หน้าแรก</a>
     <a href="#services">สินค้าและบริการ</a>
@@ -126,6 +142,33 @@
 <section class="wide" id="orders" hidden>
   <h2>คำสั่งซื้อของฉัน</h2>
   <div class="grid" id="myOrders"></div>
+</section>
+
+<section class="home" id="home" hidden>
+  <div class="hero">
+    <div>
+      <h1>SKY <span>SHOP</span></h1>
+      <p id="greet">ยินดีต้อนรับสู่ร้านของเรา ✨</p>
+      <div class="actions"><a class="main" id="heroLogin" href="#login">เข้าสู่ระบบ</a><a href="#services">ดูสินค้าและบริการ</a></div>
+    </div>
+    <div id="mascot">🫧<small>ลากฉันได้นะ!</small></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><i>👤</i><b>จำนวนสมาชิก</b><span id="members">-</span> บัญชี</div>
+    <a class="tile" href="#orders"><i>🕒</i><b>ประวัติการสั่งซื้อ</b>ดูคำสั่งซื้อของคุณ</a>
+    <a class="tile" href="#services"><i>📋</i><b>รายการสินค้า</b>สินค้าและบริการทั้งหมด</a>
+    <a class="tile" href="#services/ติดต่อร้าน"><i>💬</i><b>ติดต่อร้าน</b>สอบถามข้อมูล</a>
+  </div>
+  <div class="tiles">
+    <a class="tile" href="#services/บัตรของขวัญ"><i>🎁</i><b>บัตรของขวัญ</b>เลือกซื้อบัตร</a>
+    <a class="tile" href="#services/โค้ดเติมเงิน"><i>🎟️</i><b>โค้ดเติมเงิน</b>ดูรายการโค้ด</a>
+    <a class="tile" href="#services/แพ็กเกจพรีเมียม"><i>⭐</i><b>แพ็กเกจพรีเมียม</b>สิทธิ์สมาชิก</a>
+    <a class="tile" href="#services/เกมตัวอย่าง A"><i>🎮</i><b>เกมตัวอย่าง A</b>เกมพาส</a>
+    <a class="tile" href="#services/เกมตัวอย่าง B"><i>🕹️</i><b>เกมตัวอย่าง B</b>เกมพาส</a>
+    <a class="tile" href="#services/เกมตัวอย่าง C"><i>🏆</i><b>เกมตัวอย่าง C</b>เกมพาส</a>
+  </div>
+  <h2>สินค้าแนะนำ</h2>
+  <div class="grid" id="featured"></div>
 </section>
 
 <main>
@@ -159,9 +202,6 @@
     <a class="link" href="#login">กลับไปเข้าสู่ระบบ</a>
   </form>
 
-  <section id="home" hidden>
-    <h2 id="hello"></h2>
-  </section>
   <p class="subtitle" style="margin-top:16px">เวอร์ชันทดลอง: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น ห้ามใช้รหัสผ่านจริง</p>
 </main>
 
@@ -208,9 +248,10 @@
     form.username.placeholder = login ? 'อีเมล หรือชื่อผู้ใช้' : 'ชื่อผู้ใช้งาน';
     $('forgot').hidden = !forgot;
     resetForgot();
-    $('home').hidden = !user;
     $('subtitle').textContent = user ? '' : login ? 'เข้าสู่ระบบบัญชีของคุณ' : 'สมัครสมาชิก เพื่อรับประสบการณ์ใช้บริการที่ดีที่สุดของเรา!';
-    if (user) $('hello').textContent = 'สวัสดี ' + user.nickname;
+    $('greet').textContent = user ? 'สวัสดี ' + user.nickname : 'ยินดีต้อนรับสู่ร้านของเรา ✨';
+    $('heroLogin').hidden = !!user;
+    $('members').textContent = Object.keys(users).length;
     document.querySelectorAll('.reg').forEach((el) => { el.hidden = el.disabled = login; });
     $('submit').textContent = login ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
     $('switch').textContent = login ? 'สมัครสมาชิก' : 'มีบัญชีแล้ว? เข้าสู่ระบบ';
@@ -224,7 +265,10 @@
     if (orders && !user) { location.hash = '#login'; return; }
     $('orders').hidden = !orders;
     if (orders) showOrders();
-    document.querySelector('main').hidden = services || orders;
+    const home = !services && !orders && !forgot && (!!user || page === '' || page === '#home');
+    $('home').hidden = !home;
+    if (home) showFeatured(products, (c) => '#services/' + c);
+    document.querySelector('main').hidden = services || orders || home;
     if (forgot) $('subtitle').textContent = 'ตั้งรหัสผ่านใหม่';
     if (login) form.username.value = read('lastUser') || '';
   }
@@ -396,6 +440,24 @@
       ]);
     }));
   }
+  function showFeatured(list, link) {
+    document.getElementById('featured').replaceChildren(...list.filter((p) => p.price).slice(0, 4).map((p) => {
+      const card = document.createElement('a');
+      card.className = 'item';
+      card.href = link(p.cat);
+      card.innerHTML = `<div class="icon">${p.icon}</div><h3>${p.name}</h3><p>${p.detail}</p><p class="price">${p.price} บาท</p>`;
+      return card;
+    }));
+  }
+  const mascot = document.getElementById('mascot');
+  let start = null, x = 0, y = 0;
+  mascot.onpointerdown = (e) => { start = [e.clientX - x, e.clientY - y]; mascot.setPointerCapture(e.pointerId); };
+  mascot.onpointermove = (e) => {
+    if (!start) return;
+    x = e.clientX - start[0]; y = e.clientY - start[1];
+    mascot.style.transform = `translate(${x}px, ${y}px)`;
+  };
+  mascot.onpointerup = mascot.onpointercancel = () => { start = null; };
   window.addEventListener('hashchange', show);
   show();
 </script>
