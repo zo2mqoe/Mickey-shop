@@ -458,9 +458,9 @@
     $('payInfo').textContent = 'โหมดจำลอง: ห้ามใส่ลิงก์ซองจริง ใช้ลิงก์ทดลอง https://gift.truemoney.com/campaign/?v=test123456';
     $('order').showModal();
   }
-  const WEBHOOK = 'https://discord.com/api/webhooks/1586658133223415818/p0AVDNi9_zF5b08XVH0U9tlZpvNuWQa47TFBy-WRm6r9g_kVQtliar_PdJiMrh1hTwW2';
+  const WEBHOOK = '';
   // ใส่ URL ของ Cloudflare Worker ตรงนี้ เช่น 'https://mickey.ชื่อคุณ.workers.dev' (ไม่ต้องมี / ท้าย)
-  const API = '';
+  const API = 'https://mickey-shop.chgvg22.workers.dev';
   $('orderForm').onsubmit = async (e) => {
     e.preventDefault();
     const f = e.target, item = selected, button = f.querySelector('button[type="submit"]');
