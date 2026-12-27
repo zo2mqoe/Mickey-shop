@@ -83,6 +83,21 @@
   #message { min-height: 1.5em; margin-top: 8px; color: #c0392b; }
   [hidden] { display: none !important; }
   .link { display: inline-block; margin-top: 14px; color: var(--primary-dark); }
+  .wide { max-width: 1000px; margin: 24px auto; padding: 0 16px; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; margin-top: 20px; }
+  .item { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 8px 24px rgba(56,169,240,.16); }
+  .icon { font-size: 3rem; }
+  .price { color: var(--primary-dark); font-weight: 600; }
+  .outline { display: block; margin-top: 10px; padding: 12px; border: 2px solid var(--primary); border-radius: 10px; font-weight: 600; color: var(--primary-dark); text-decoration: none; text-align: center; }
+  footer { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-top: 56px; padding: 32px 5%; background: #cdeafd; }
+  footer ul { list-style: none; margin-top: 8px; }
+  footer p.copy { grid-column: 1 / -1; border-top: 1px solid #fff; padding-top: 12px; text-align: right; }
+  footer a { color: inherit; }
+  footer a:hover { color: var(--primary-dark); }
+  dialog { border: 0; border-radius: 18px; padding: 24px; width: min(420px, 92vw); margin: auto; color: var(--text); text-align: center; }
+  dialog::backdrop { background: rgba(23,64,94,.45); }
+  .pay { white-space: pre-line; background: var(--bg); padding: 10px; border-radius: 10px; margin: 10px 0; }
+  .cancel { margin-top: 8px; background: #8aa5b8; }
 </style>
 </head>
 <body>
@@ -91,9 +106,22 @@
   <a href="#register" class="logo">🫧 SKY <span>SHOP</span></a>
   <nav>
     <a href="#home">หน้าแรก</a>
-    <a href="#login" class="btn-login">เข้าสู่ระบบ →</a>
+    <a href="#services">สินค้าและบริการ</a>
+    <a href="#orders">คำสั่งซื้อ</a>
+    <a href="#login" class="btn-login" id="auth">เข้าสู่ระบบ →</a>
   </nav>
 </header>
+
+<section class="wide" id="services" hidden>
+  <h2 id="title">สินค้าและบริการ</h2>
+  <div class="grid" id="products"></div>
+  <p id="buyMessage" role="status"></p>
+</section>
+
+<section class="wide" id="orders" hidden>
+  <h2>คำสั่งซื้อของฉัน</h2>
+  <div class="grid" id="myOrders"></div>
+</section>
 
 <main>
   <h1>SKY <span>SHOP</span></h1>
@@ -110,10 +138,10 @@
       <input class="reg" type="password" name="confirm" placeholder="ยืนยันรหัสผ่าน" aria-label="ยืนยันรหัสผ่าน" required>
     </div>
     <button type="submit" id="submit"></button>
+    <a class="outline" id="switch"></a>
     <p id="message" role="status"></p>
     <div class="divider">หรือ</div>
     <a href="#" class="btn-discord" id="discord">เข้าสู่ระบบด้วย Discord</a>
-    <a class="link" id="switch"></a>
     <p><a class="link" href="#forgot">ลืมรหัสผ่าน?</a></p>
   </form>
 
@@ -128,11 +156,29 @@
 
   <section id="home" hidden>
     <h2 id="hello"></h2>
-    <button id="logout">ออกจากระบบ</button>
   </section>
   <p class="subtitle" style="margin-top:16px">เวอร์ชันทดลอง: ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น ห้ามใช้รหัสผ่านจริง</p>
 </main>
 
+<footer>
+  <h2>🫧 SKY SHOP</h2>
+  <div><h3>ประเภทสินค้า</h3><ul><li><a href="#services/บัตรของขวัญ">บัตรของขวัญ</a></li><li><a href="#services/โค้ดเติมเงิน">โค้ดเติมเงิน</a></li><li><a href="#services/แพ็กเกจพรีเมียม">แพ็กเกจพรีเมียม</a></li></ul></div>
+  <div><h3>บริการเติมเกมพาส</h3><ul><li><a href="#services/เกมตัวอย่าง A">เกมตัวอย่าง A</a></li><li><a href="#services/เกมตัวอย่าง B">เกมตัวอย่าง B</a></li><li><a href="#services/เกมตัวอย่าง C">เกมตัวอย่าง C</a></li></ul></div>
+  <div><h3>บริการอื่นๆ</h3><ul><li><a href="#services/สอบถามสินค้า">สอบถามสินค้า</a></li><li><a href="#services/ติดต่อร้าน">ติดต่อร้าน</a></li></ul></div>
+  <p class="copy">© 2026 SKY SHOP</p>
+</footer>
+<dialog id="order">
+  <form id="orderForm">
+    <h3 id="orderName"></h3>
+    <p class="pay" id="payInfo"></p>
+    <input name="contact" maxlength="100" placeholder="ชื่อในเกม หรือช่องทางติดต่อ" aria-label="ชื่อในเกม หรือช่องทางติดต่อ" required>
+    <p>ห้ามกรอกรหัสผ่านเกม</p>
+    <label>แนบสลิป (PNG/JPG ไม่เกิน 2MB)<input type="file" name="slip" accept="image/png,image/jpeg" required></label>
+    <button type="submit">ยืนยันคำสั่งซื้อ</button>
+    <button type="button" class="cancel" onclick="this.closest('dialog').close()">ปิด</button>
+    <p id="orderMessage" role="status"></p>
+  </form>
+</dialog>
 <script>
   const $ = (id) => document.getElementById(id);
   const form = $('form');
@@ -152,6 +198,7 @@
     const user = users[read('current')];
     const login = location.hash === '#login';
     const forgot = !user && location.hash === '#forgot';
+    $('auth').textContent = user ? 'ออกจากระบบ' : 'เข้าสู่ระบบ →';
     form.hidden = !!user || forgot;
     form.username.placeholder = login ? 'อีเมล หรือชื่อผู้ใช้' : 'ชื่อผู้ใช้งาน';
     $('forgot').hidden = !forgot;
@@ -161,9 +208,18 @@
     if (user) $('hello').textContent = 'สวัสดี ' + user.nickname;
     document.querySelectorAll('.reg').forEach((el) => { el.hidden = el.disabled = login; });
     $('submit').textContent = login ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
-    $('switch').textContent = login ? 'ยังไม่มีบัญชี? สมัครสมาชิก' : 'มีบัญชีแล้ว? เข้าสู่ระบบ';
+    $('switch').textContent = login ? 'สมัครสมาชิก' : 'มีบัญชีแล้ว? เข้าสู่ระบบ';
     $('switch').href = login ? '#register' : '#login';
     $('message').textContent = '';
+    const [page, cat] = decodeURIComponent(location.hash).split('/');
+    const services = page === '#services';
+    if (services) { showProducts(cat); window.scrollTo(0, 0); }
+    $('services').hidden = !services;
+    const orders = page === '#orders';
+    if (orders && !user) { location.hash = '#login'; return; }
+    $('orders').hidden = !orders;
+    if (orders) showOrders();
+    document.querySelector('main').hidden = services || orders;
     if (forgot) $('subtitle').textContent = 'ตั้งรหัสผ่านใหม่';
     if (login) form.username.value = read('lastUser') || '';
   }
@@ -257,7 +313,69 @@
     e.preventDefault();
     $('message').textContent = 'การเข้าสู่ระบบด้วย Discord ต้องใช้เวอร์ชันที่มีเซิร์ฟเวอร์';
   };
-  $('logout').onclick = () => { write('current', null); show(); };
+  $('auth').onclick = (e) => {
+    if (!read('current')) return;
+    e.preventDefault();
+    write('current', null);
+    location.hash = '#login';
+    show();
+  };
+  // แก้รายการสินค้าและช่องทางติดต่อตรงนี้ (cat ต้องตรงกับชื่อลิงก์ท้ายเว็บ)
+  const products = [
+    { cat: 'บัตรของขวัญ', icon: '🎁', name: 'บัตรของขวัญ 100', detail: 'บัตรของขวัญตัวอย่าง', price: 100 },
+    { cat: 'โค้ดเติมเงิน', icon: '🎟️', name: 'โค้ดเติมเงิน 50', detail: 'โค้ดเติมเงินตัวอย่าง', price: 50 },
+    { cat: 'แพ็กเกจพรีเมียม', icon: '⭐', name: 'พรีเมียม 30 วัน', detail: 'แพ็กเกจตัวอย่าง', price: 99 },
+    { cat: 'เกมตัวอย่าง A', icon: '🎮', name: 'เกมพาส A', detail: 'เกมพาสตัวอย่าง', price: 40 },
+    { cat: 'เกมตัวอย่าง B', icon: '🕹️', name: 'เกมพาส B', detail: 'เกมพาสตัวอย่าง', price: 60 },
+    { cat: 'เกมตัวอย่าง C', icon: '🏆', name: 'เกมพาส C', detail: 'เกมพาสตัวอย่าง', price: 80 },
+    { cat: 'สอบถามสินค้า', icon: '💬', name: 'สอบถามสินค้า', detail: 'ใส่ช่องทางสอบถามของคุณ เช่น Discord หรือ LINE' },
+    { cat: 'ติดต่อร้าน', icon: '📞', name: 'ติดต่อร้าน', detail: 'ใส่อีเมล เบอร์โทร และเวลาทำการของร้าน' },
+  ];
+  function showProducts(cat) {
+    const list = products.filter((p) => !cat || p.cat === cat);
+    document.querySelector('#title').textContent = cat || 'สินค้าและบริการ';
+    document.getElementById('buyMessage').textContent = '';
+    document.getElementById('products').replaceChildren(...list.map((p) => {
+      const card = document.createElement('div');
+      card.className = 'item';
+      card.innerHTML = `<div class="icon">${p.icon}</div><h3>${p.name}</h3><p>${p.detail}</p>`
+        + (p.price ? `<p class="price">${p.price} บาท</p><button type="button">สั่งซื้อ</button>` : '');
+      const button = card.querySelector('button');
+      if (button) button.onclick = () => {
+        openOrder(p);
+      };
+      return card;
+    }));
+  }
+  let selected = null;
+  function openOrder(p) {
+    if (!read('current')) { location.hash = '#login'; return; }
+    selected = p;
+    $('orderForm').reset();
+    $('orderMessage').textContent = '';
+    $('orderName').textContent = `${p.name} — ${p.price} บาท`;
+    $('payInfo').textContent = 'โหมดจำลอง: ห้ามโอนเงินจริง';
+    $('order').showModal();
+  }
+  $('orderForm').onsubmit = (e) => {
+    e.preventDefault();
+    const all = read('orders') || [];
+    all.unshift({ user: read('current'), name: selected.name, price: selected.price, contact: e.target.contact.value });
+    write('orders', all);
+    $('order').close();
+    location.hash = '#orders';
+  };
+  function showOrders() {
+    const mine = (read('orders') || []).filter((o) => o.user === read('current'));
+    $('myOrders').replaceChildren(...mine.map((o) => {
+      const card = document.createElement('div');
+      card.className = 'item';
+      for (const text of [o.name, o.price + ' บาท', o.contact, 'สถานะ: รอตรวจสอบ (จำลอง)']) {
+        const el = document.createElement('p'); el.textContent = text; card.append(el);
+      }
+      return card;
+    }));
+  }
   window.addEventListener('hashchange', show);
   show();
 </script>
