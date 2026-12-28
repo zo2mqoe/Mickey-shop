@@ -3375,7 +3375,6 @@ dialog[open]{animation:mkIn .25s ease-out}
 <style>
 .wl-card{display:block;width:100%;margin:0 0 14px;padding:14px 18px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font:inherit;text-align:left;cursor:pointer}
 .wl-card b{display:block;font-size:26px}
-#wlLink,#wlSendLink,[data-pay]:not([data-pay="bank"]){display:none!important}
 #wlDialog{margin:auto;border:0;border-radius:24px;padding:20px;width:min(400px,92vw);max-height:88vh;color:#1E293B;text-align:center}
 #wlDialog::backdrop{background:rgba(15,50,90,.5)}
 #wlDialog input,#wlAdmin input{box-sizing:border-box;width:100%;margin:6px 0;padding:11px;border:1px solid #BFE3FF;border-radius:12px;font:inherit}
@@ -3486,7 +3485,7 @@ dialog[open]{animation:mkIn .25s ease-out}
   function topup(btn,path,body,done){
     btn.disabled=true;$('wlMsg').textContent='กำลังตรวจสอบ...';
     api(path,body).then(function(d){
-      if(d.pending){done();$('wlMsg').textContent='✅ ส่งสลิปแล้ว รอร้านอนุมัติ';return}
+      if(d.pending){done();$('wlMsg').textContent='✅ ส่งรายการแล้ว รอร้านอนุมัติ';return}
       if(d.status!=='success'){$('wlMsg').textContent='❌ '+d.message;return}
       done();$('wlMsg').textContent='✅ เติม '+d.amount+' บาท คงเหลือ '+d.balance+' บาท';
     }).catch(function(){$('wlMsg').textContent='ยืนยันผลไม่ได้ ห้ามโอนหรือส่งซองซ้ำ กรุณาติดต่อร้านทาง LINE'})
@@ -3520,7 +3519,7 @@ dialog[open]{animation:mkIn .25s ease-out}
   function payAndBuy(path,body,clear){
     lock(true);say('กำลังตรวจสอบยอดเงิน...');
     api(path,body).then(function(d){
-      if(d.pending){clear();say('✅ ส่งสลิปแล้ว รอร้านอนุมัติ แล้วกลับมากดจ่ายด้วยยอดเงินในระบบ');return}
+      if(d.pending){clear();say('✅ ส่งรายการแล้ว รอร้านอนุมัติ แล้วกลับมากดจ่ายด้วยยอดเงินในระบบ');return}
       if(d.status!=='success'){say('❌ '+d.message);return}
       clear();bought=false;
       if(d.balance<price()){say('เติมเข้าระบบแล้ว '+d.amount+' บาท (มี '+d.balance+' บาท) ยังไม่พอ ขาดอีก '+Math.round((price()-d.balance)*100)/100+' บาท');return}
@@ -3670,11 +3669,5 @@ dialog[open]{animation:mkIn .25s ease-out}
   },true);
 })();
 </script>
-<style>/* ธีมสไตล์ Navy (ลบก้อนนี้เพื่อกลับหน้าตาเดิม) */
-html body{background:radial-gradient(circle at 15% 20%,rgba(120,220,255,.45),transparent 30%),radial-gradient(circle at 85% 70%,rgba(255,170,240,.4),transparent 35%),linear-gradient(160deg,#cfc4f5,#dbe7ff 45%,#b9c6f2) fixed}
-html body nav{background:#343a40!important}
-html body nav .nav-links a,html body nav .nav-links a span{color:#fff!important}
-html body .product-card{background:rgba(251,251,251,.85);border:2px solid #343a40;border-radius:10px}
-</style>
 </body>
 </html>
