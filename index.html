@@ -2938,10 +2938,10 @@ a.tl:hover,button.tl:hover{transform:translateY(-4px)}
   function refresh(){
     var ids=read('mickeyOrders',[]).slice(0,20).map(function(o){return o.id}).filter(Boolean);
     if(!STATUS_URL||!ids.length||($('viewShop').hidden&&!$('histDialog').open))return;
-    fetch(STATUS_URL+'?ids='+ids.join(','),{cache:'no-store'})
+    [STATUS_URL,'https://mickey-topup.tanutham22.workers.dev/status'].forEach(function(url){fetch(url+'?ids='+ids.join(','),{cache:'no-store'})
       .then(function(r){if(!r.ok)throw 0;return r.json()})
       .then(function(d){var l=read('mickeyOrders',[]);l.forEach(function(o){if(d[o.id])o.status=d[o.id]});save(l);orders();if($('histDialog').open&&histMode==='buy')orders($('histList'))})
-      .catch(function(){});
+      .catch(function(){});});
   }
   setInterval(refresh,30000);
   var histMode='';
