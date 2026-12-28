@@ -3451,7 +3451,7 @@ dialog[open]{animation:mkIn .25s ease-out}
 
   // ปุ่มจ่ายด้วยกระเป๋าในหน้าสั่งซื้อ
   var box=document.createElement('div');
-  box.innerHTML='<p>ยอดเงินคงเหลือ <b><span class="wl-shopbal">0</span> บาท</b></p><button type="button" class="wl-btn" id="wlPay"></button><button type="button" class="wl-btn" id="wlMore" hidden>🛒 สั่งสินค้าอื่นต่อ</button><button type="button" class="wl-btn alt" id="wlTop">👛 เติมเงินเข้ากระเป๋า</button><p id="wlPayMsg" role="status"></p>';
+  box.innerHTML='<p>ยอดเงินคงเหลือ <b><span class="wl-shopbal">0</span> บาท</b></p><button type="button" class="wl-btn" id="wlPay"></button><button type="button" class="wl-btn" id="wlMore" hidden>🛒 สั่งสินค้าอื่นต่อ</button><p id="wlPayMsg" role="status"></p>';
   var pay=$('shPay');pay.insertBefore(box,pay.querySelector('.sh-methods'));
   function price(){return window.mkSelected?Number(window.mkSelected.price):0}
   var buying=false, bought=false;
@@ -3469,7 +3469,7 @@ dialog[open]{animation:mkIn .25s ease-out}
   }
   function refresh(){paint();if(token())api('/balance').catch(function(){})}
   function open(){$('wlMsg').textContent='';refresh();$('wlDialog').showModal()}
-  card.onclick=open;$('wlTop').onclick=open;$('wlClose').onclick=function(){$('wlDialog').close()};
+  card.onclick=open;$('wlClose').onclick=function(){$('wlDialog').close()};
 
   $('wlEnter').onclick=function(){
     var s=session(), btn=this;
