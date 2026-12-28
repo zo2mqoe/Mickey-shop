@@ -3503,15 +3503,16 @@ dialog[open]{animation:mkIn .25s ease-out}
   // แอดมิน: เพิ่ม/ลดยอดเงินลูกค้า
   var bar=document.querySelector('#adminPanel .admin-toolbar');
   if(bar){
-    bar.insertAdjacentHTML('afterend','<div id="wlAdmin"><div class="admin-section-title">👛 ปรับยอดเงินลูกค้า</div><input id="wlAEmail" type="email" placeholder="อีเมลลูกค้า"><input id="wlAAmount" type="number" placeholder="จำนวนบาท (ใส่ติดลบเพื่อหัก)"><button type="button" class="admin-btn primary" id="wlAGo">ปรับยอด</button> <button type="button" class="admin-btn soft" id="wlAReset">ล้างรหัสกระเป๋า</button> <button type="button" class="admin-btn soft" id="wlABackup">⬇️ สำรองข้อมูลลูกค้า (CSV)</button><p id="wlAMsg" role="status"></p></div>');
-    var admin=function(extra){
+    bar.insertAdjacentHTML('afterend','<div id="wlAdmin"><div class="admin-section-title">👛 ปรับยอดเงินลูกค้า</div><input id="wlAEmail" type="email" placeholder="อีเมลลูกค้า"><input id="wlAAmount" type="number" placeholder="จำนวนบาท (ใส่ติดลบเพื่อหัก)"><button type="button" class="admin-btn primary" id="wlAGo">ปรับยอด</button> <button type="button" class="admin-btn soft" id="wlAReset">ล้างรหัสกระเป๋า</button> <button type="button" class="admin-btn soft" id="wlABackup">⬇️ สำรองข้อมูลลูกค้า (CSV)</button> <button type="button" class="admin-btn primary" id="wlACount">👥 ดูจำนวนสมาชิกทั้งเว็บ</button><p id="wlAMsg" role="status"></p></div>');
+    var admin=function(extra,done){
       var secret=sessionStorage.getItem('mkWalletAdmin')||prompt('รหัส ADMIN_KEY ของ mickey-wallet');
       if(!secret)return;
       extra.key=secret;extra.email=$('wlAEmail').value.trim();
       $('wlAGo').disabled=true;
       fetch(API+'/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(extra)}).then(function(r){return r.json()}).then(function(d){
         if(d.badKey)sessionStorage.removeItem('mkWalletAdmin');else sessionStorage.setItem('mkWalletAdmin',secret);
-        if(d.status==='success'&&d.members){download(d.members);$('wlAMsg').textContent='✅ ดาวน์โหลด '+d.members.length+' คน'}
+        if(d.status==='success'&&d.members&&done){done(d.members)}
+        else if(d.status==='success'&&d.members){download(d.members);$('wlAMsg').textContent='✅ ดาวน์โหลด '+d.members.length+' คน'}
         else if(d.status==='success'){$('wlAAmount').value='';$('wlAMsg').textContent='✅ สำเร็จ'+(typeof d.balance==='number'?' ยอดใหม่ '+d.balance+' บาท':'')}
         else $('wlAMsg').textContent='❌ '+d.message;
       }).catch(function(){$('wlAMsg').textContent='ยืนยันผลไม่ได้ อย่าเพิ่งกดซ้ำ'}).then(function(){$('wlAGo').disabled=false});
@@ -3522,6 +3523,10 @@ dialog[open]{animation:mkIn .25s ease-out}
       var a=document.createElement('a');
       a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(function(r){return r.map(cell).join(',')}).join('\r\n')],{type:'text/csv;charset=utf-8'}));
       a.download='mickey-customers-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();
+    };
+    $('wlACount').onclick=function(){
+      $('wlAMsg').textContent='';
+      admin({list:true},function(list){$('wlAMsg').textContent='👥 สมาชิกที่สมัครเข้าเว็บทั้งหมด '+list.length+' คน'});
     };
     $('wlABackup').onclick=function(){admin({list:true})};
     $('wlAGo').onclick=function(){admin({amount:Number($('wlAAmount').value)})};
