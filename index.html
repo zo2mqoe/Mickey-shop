@@ -3512,7 +3512,7 @@ dialog[open]{animation:mkIn .25s ease-out}
   }
   function refresh(){paint();if(token())api('/balance').catch(function(){})}
   function open(){$('wlMsg').textContent='';refresh();$('wlDialog').showModal()}
-  card.onclick=open;$('wlClose').onclick=function(){$('wlDialog').close()};
+  card.onclick=function(){if(!token())open()};$('wlClose').onclick=function(){$('wlDialog').close()};
 
   $('wlEnter').onclick=function(){
     var s=session(), btn=this;
