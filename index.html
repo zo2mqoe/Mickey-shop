@@ -2910,7 +2910,7 @@
   $('histClose').onclick=function(){$('histDialog').close()};
   function open(p){
     if(busy)return;
-    selected=p; form.reset(); $('shMsg').textContent='';
+    selected=p; window.mkSelected=p; form.reset(); $('shMsg').textContent='';
     $('shName').textContent=p.name; $('shPrice').textContent=p.price.toLocaleString()+' บาท';
     $('shImg').src=document.querySelectorAll('#viewProducts .product-card img')[group].src;
     $('shTest').textContent='ราคา '+p.price.toLocaleString()+' บาท';
@@ -2973,6 +2973,7 @@
     else opt={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)};
     return fetch(WEBHOOK+'?wait=true',opt).then(function(r){if(!r.ok)throw 0});
   }
+  window.mkKeep=keep;
   function keep(o){
     var l=read('mickeyOrders',[]);l.unshift({id:o.id,name:o.item.name,price:o.item.price,time:Date.now(),status:'queue'});save(l);orders();
   }
@@ -3291,6 +3292,7 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
     return reset;
   }
 
+  window.mkGate=gate;
   var resetShop=gate('shSlip','shSendSlip',function(){return document.getElementById('shSendLink').disabled});
   var dlg=document.getElementById('shDialog');
   if(dlg&&resetShop)dlg.addEventListener('close',function(){document.getElementById('shSlip').value='';resetShop()});
@@ -3311,5 +3313,180 @@ dialog[open]{animation:mkIn .25s ease-out}
 @keyframes mkFade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<style>
+.wl-card{display:block;width:100%;margin:0 0 14px;padding:14px 18px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font:inherit;text-align:left;cursor:pointer}
+.wl-card b{display:block;font-size:26px}
+#wlDialog{margin:auto;border:0;border-radius:24px;padding:20px;width:min(400px,92vw);max-height:88vh;color:#1E293B;text-align:center}
+#wlDialog::backdrop{background:rgba(15,50,90,.5)}
+#wlDialog input,#wlAdmin input{box-sizing:border-box;width:100%;margin:6px 0;padding:11px;border:1px solid #BFE3FF;border-radius:12px;font:inherit}
+.wl-btn{width:100%;margin:6px 0;padding:12px;border:0;border-radius:999px;background:#1E6FB8;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.wl-btn:disabled{opacity:.5;cursor:not-allowed}
+.wl-btn.alt{background:#E8F4FF;color:#1E6FB8}
+#wlMsg,#wlPayMsg{white-space:pre-line;line-height:1.6}
+</style>
+<dialog id="wlDialog" aria-label="กระเป๋าเงิน">
+  <h3>👛 กระเป๋าเงิน Mickey Shop</h3>
+  <div id="wlLogin">
+    <p>ใส่รหัสกระเป๋าเงิน (ครั้งแรกให้ตั้งใหม่ 6 ตัวขึ้นไป)</p>
+    <input id="wlPass" type="password" autocomplete="current-password" aria-label="รหัสกระเป๋าเงิน">
+    <button type="button" class="wl-btn" id="wlEnter">เข้ากระเป๋าเงิน</button>
+  </div>
+  <div id="wlMain" hidden>
+    <p>ยอดคงเหลือ<br><b style="font-size:30px"><span class="wl-bal">0</span> บาท</b></p>
+    <p>เติมด้วยสลิป (โอนเข้าบัญชีร้าน)<br><small>พร้อมเพย์ 099-748-2415 · กรุงไทย 512-3-14393-9 · กรุงศรี 422-4-72161-1</small></p>
+    <input id="wlSlip" type="file" accept="image/*">
+    <button type="button" class="wl-btn" id="wlSendSlip">เติมเงินด้วยสลิป</button>
+    <p>หรือเติมด้วยซองอั่งเปา TrueMoney</p>
+    <input id="wlLink" type="url" placeholder="https://gift.truemoney.com/campaign/?v=...">
+    <button type="button" class="wl-btn" id="wlSendLink">เติมเงินด้วยซอง</button>
+  </div>
+  <p id="wlMsg" role="status"></p>
+  <button type="button" class="wl-btn alt" id="wlClose">ปิด</button>
+</dialog>
+<script>
+(function(){
+  var API='https://mickey-wallet.tanutham22.workers.dev';
+  var $=function(id){return document.getElementById(id)};
+  function session(){try{return JSON.parse(localStorage.getItem('mickeySession'))}catch(e){return null}}
+  function key(){var s=session();return s?'mkWallet:'+s.email:''}
+  function token(){try{return key()?localStorage.getItem(key()):null}catch(e){return null}}
+  var balance=null, order=null;
+  function api(path,body){
+    var form=body instanceof FormData, headers={};
+    if(!form)headers['Content-Type']='application/json';
+    if(token())headers.Authorization='Bearer '+token();
+    return fetch(API+path,{method:'POST',headers:headers,body:form?body:JSON.stringify(body||{})})
+      .then(function(r){return r.json()})
+      .then(function(d){
+        if(d.login){try{localStorage.removeItem(key())}catch(e){}balance=null}
+        if(typeof d.balance==='number')balance=d.balance;
+        paint();return d;
+      });
+  }
+
+  // ปุ่มยอดเงินในโปรไฟล์
+  var card=document.createElement('button');card.type='button';card.className='wl-card';
+  card.innerHTML='ยอดเงินคงเหลือ<b class="wl-cardbal">0 บาท</b><small>แตะเพื่อเติมเงิน</small>';
+  var menu=document.querySelector('.profile-menu');menu.parentNode.insertBefore(card,menu);
+
+  // ปุ่มจ่ายด้วยกระเป๋าในหน้าสั่งซื้อ
+  var box=document.createElement('div');
+  box.innerHTML='<p>ยอดเงินคงเหลือ <b><span class="wl-shopbal">0</span> บาท</b></p><button type="button" class="wl-btn" id="wlPay"></button><button type="button" class="wl-btn" id="wlMore" hidden>🛒 สั่งสินค้าอื่นต่อ</button><button type="button" class="wl-btn alt" id="wlTop">👛 เติมเงินเข้ากระเป๋า</button><p id="wlPayMsg" role="status"></p>';
+  var pay=$('shPay');pay.insertBefore(box,pay.querySelector('.sh-methods'));
+  function price(){return window.mkSelected?Number(window.mkSelected.price):0}
+  var buying=false, bought=false;
+  function paint(){
+    var has=token()&&balance!==null;
+    card.querySelector('b').textContent=has?balance+' บาท':(token()?'…':'0 บาท');
+    document.querySelector('.wl-bal').textContent=has?balance:0;
+    document.querySelector('.wl-shopbal').textContent=has?balance:0;$('wlMore').hidden=!bought;
+    $('wlLogin').hidden=!!token();$('wlMain').hidden=!token();
+    var b=$('wlPay');
+    if(bought){b.textContent='✅ สั่งซื้อแล้ว';b.disabled=true}
+    else if(!has){b.textContent='👛 จ่ายด้วยยอดเงินในระบบ';b.disabled=false}
+    else if(balance<price()){b.textContent='ยอดเงินไม่พอ (มี '+balance+' บาท ขาด '+Math.round((price()-balance)*100)/100+' บาท)';b.disabled=true}
+    else{b.textContent='👛 จ่าย '+price()+' บาท (มี '+balance+' เหลือ '+Math.round((balance-price())*100)/100+')';b.disabled=buying}
+  }
+  function refresh(){paint();if(token())api('/balance').catch(function(){})}
+  function open(){$('wlMsg').textContent='';refresh();$('wlDialog').showModal()}
+  card.onclick=open;$('wlTop').onclick=open;$('wlClose').onclick=function(){$('wlDialog').close()};
+
+  $('wlEnter').onclick=function(){
+    var s=session(), btn=this;
+    if(!s){$('wlMsg').textContent='กรุณาเข้าสู่ระบบก่อนนะค้าบ';return}
+    btn.disabled=true;$('wlMsg').textContent='กำลังตรวจสอบ...';
+    api('/auth',{email:s.email,pass:$('wlPass').value}).then(function(d){
+      if(d.status!=='success'){$('wlMsg').textContent='❌ '+d.message;return}
+      localStorage.setItem(key(),d.token);$('wlPass').value='';$('wlMsg').textContent='';paint();
+    }).catch(function(){$('wlMsg').textContent='เชื่อมต่อระบบกระเป๋าเงินไม่ได้'}).then(function(){btn.disabled=false});
+  };
+
+  var resetGate=window.mkGate?window.mkGate('wlSlip','wlSendSlip'):null;
+  function topup(btn,path,body,done){
+    btn.disabled=true;$('wlMsg').textContent='กำลังตรวจสอบ...';
+    api(path,body).then(function(d){
+      if(d.status!=='success'){$('wlMsg').textContent='❌ '+d.message;return}
+      done();$('wlMsg').textContent='✅ เติม '+d.amount+' บาท คงเหลือ '+d.balance+' บาท';
+    }).catch(function(){$('wlMsg').textContent='ยืนยันผลไม่ได้ ห้ามโอนหรือส่งซองซ้ำ กรุณาติดต่อร้านทาง LINE'})
+      .then(function(){btn.disabled=false});
+  }
+  $('wlSendSlip').addEventListener('click',function(){
+    var f=$('wlSlip').files[0];if(!f)return;
+    var d=new FormData();d.append('slip',f);
+    topup(this,'/topup/slip',d,function(){$('wlSlip').value='';if(resetGate)resetGate()});
+  });
+  $('wlSendLink').onclick=function(){topup(this,'/topup/envelope',{link:$('wlLink').value.trim()},function(){$('wlLink').value=''})};
+
+  function say(t){$('wlPayMsg').textContent=t;$('wlPayMsg').scrollIntoView({block:'nearest'})}
+  function lock(on){buying=on;$('shSendSlip').disabled=$('shSendLink').disabled=$('shClose').disabled=on;paint()}
+  function buy(){
+    var p=window.mkSelected, contact=$('shForm').contact.value.trim();
+    // ใช้รหัสออเดอร์เดิมเมื่อกดซ้ำหลังเน็ตหลุด จะได้ไม่หักเงินสองรอบ
+    if(!order||order.productId!==p.id||order.contact!==contact)order={orderId:crypto.randomUUID(),productId:p.id,contact:contact};
+    say('กำลังสั่งซื้อ...');
+    return api('/buy',order).then(function(d){
+      if(d.status!=='success'){say('❌ '+d.message+'\nเงินยังอยู่ในระบบ ไม่หาย');return}
+      window.mkKeep({id:order.orderId,item:p});
+      say('✅ สั่งซื้อแล้ว ยอดคงเหลือ '+d.balance+' บาท\nรหัสออเดอร์: '+order.orderId.slice(0,8)+(d.notified?'':'\n⚠️ แจ้งร้านอัตโนมัติไม่สำเร็จ กรุณาส่งรหัสออเดอร์ให้ร้านทาง LINE'));
+      order=null;bought=true;
+    }).catch(function(){say('ยืนยันผลไม่ได้ กดปุ่มจ่ายด้วยยอดเงินในระบบอีกครั้งได้ ระบบไม่หักซ้ำ')});
+  }
+  $('wlPay').onclick=function(){
+    if(!token()||balance===null){open();return}
+    lock(true);buy().then(function(){lock(false)});
+  };
+  function payAndBuy(path,body,clear){
+    lock(true);say('กำลังตรวจสอบยอดเงิน...');
+    api(path,body).then(function(d){
+      if(d.status!=='success'){say('❌ '+d.message);return}
+      clear();bought=false;
+      if(d.balance<price()){say('เติมเข้าระบบแล้ว '+d.amount+' บาท (มี '+d.balance+' บาท) ยังไม่พอ ขาดอีก '+Math.round((price()-d.balance)*100)/100+' บาท');return}
+      return buy();
+    }).catch(function(){say('ยืนยันผลไม่ได้ ห้ามโอนหรือส่งซองซ้ำ กรุณาติดต่อร้านทาง LINE https://lin.ee/qmkxwPn')})
+      .then(function(){lock(false)});
+  }
+  function needWallet(){
+    if(token())return false;
+    say('ตั้งหรือใส่รหัสกระเป๋าเงินก่อน แล้วกดปุ่มเดิมอีกครั้ง');open();return true;
+  }
+  $('shSendSlip').onclick=function(){
+    var f=$('shSlip').files[0];
+    if(!f){say('แนบรูปสลิปก่อนนะค้าบ');return}
+    if(needWallet())return;
+    var d=new FormData();d.append('slip',f);
+    payAndBuy('/topup/slip',d,function(){$('shSlip').value='';$('shSlip').dispatchEvent(new Event('change'))});
+  };
+  $('shSendLink').onclick=function(){
+    var link=$('shLink').value.trim();
+    if(!/^https:\/\/gift\.truemoney\.com\//i.test(link)){say('วางลิงก์ซองอั่งเปาให้ครบถ้วนนะค้าบ');return}
+    if(needWallet())return;
+    payAndBuy('/topup/envelope',{link:link},function(){$('shLink').value=''});
+  };
+  $('wlMore').onclick=function(){$('shDialog').close()};
+
+  new MutationObserver(function(){if($('shDialog').open){order=null;bought=false;$('wlPayMsg').textContent='';$('shLink').value='';refresh()}}).observe($('shDialog'),{attributes:true,attributeFilter:['open']});
+  new MutationObserver(function(){if($('profileOverlay').classList.contains('open'))refresh()}).observe($('profileOverlay'),{attributes:true,attributeFilter:['class']});
+
+  // แอดมิน: เพิ่ม/ลดยอดเงินลูกค้า
+  var bar=document.querySelector('#adminPanel .admin-toolbar');
+  if(bar){
+    bar.insertAdjacentHTML('afterend','<div id="wlAdmin"><div class="admin-section-title">👛 ปรับยอดเงินลูกค้า</div><input id="wlAEmail" type="email" placeholder="อีเมลลูกค้า"><input id="wlAAmount" type="number" placeholder="จำนวนบาท (ใส่ติดลบเพื่อหัก)"><button type="button" class="admin-btn primary" id="wlAGo">ปรับยอด</button> <button type="button" class="admin-btn soft" id="wlAReset">ล้างรหัสกระเป๋า</button><p id="wlAMsg" role="status"></p></div>');
+    var admin=function(extra){
+      var secret=sessionStorage.getItem('mkWalletAdmin')||prompt('รหัส ADMIN_KEY ของ mickey-wallet');
+      if(!secret)return;
+      extra.key=secret;extra.email=$('wlAEmail').value.trim();
+      $('wlAGo').disabled=true;
+      fetch(API+'/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(extra)}).then(function(r){return r.json()}).then(function(d){
+        if(d.badKey)sessionStorage.removeItem('mkWalletAdmin');else sessionStorage.setItem('mkWalletAdmin',secret);
+        if(d.status==='success'){$('wlAAmount').value='';$('wlAMsg').textContent='✅ สำเร็จ'+(typeof d.balance==='number'?' ยอดใหม่ '+d.balance+' บาท':'')}
+        else $('wlAMsg').textContent='❌ '+d.message;
+      }).catch(function(){$('wlAMsg').textContent='ยืนยันผลไม่ได้ อย่าเพิ่งกดซ้ำ'}).then(function(){$('wlAGo').disabled=false});
+    };
+    $('wlAGo').onclick=function(){admin({amount:Number($('wlAAmount').value)})};
+    $('wlAReset').onclick=function(){if(confirm('ล้างรหัสกระเป๋าของลูกค้าคนนี้?'))admin({resetPass:true})};
+  }
+  paint();
+})();
+</script>
 </body>
 </html>
