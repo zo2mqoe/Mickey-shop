@@ -1600,7 +1600,6 @@
         }
 
 </style>
-    <script>window.addEventListener('error',function(e){console.log('[debug]',e.message,e.filename||'(ไม่ทราบไฟล์)',e.lineno,e.colno,e.target&&e.target.src||'')},true);</script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" crossorigin="anonymous"></script>
 <style>#navLoginBtn{display:inline-flex;align-items:center;gap:8px}#navLoginBtn img{width:26px;height:26px;object-fit:contain}</style>
 <style>
@@ -3575,9 +3574,16 @@ dialog[open]{animation:mkIn .25s ease-out}
     $('wlAGo').onclick=function(){admin({amount:Number($('wlAAmount').value)})};
     $('wlAReset').onclick=function(){if(confirm('ล้างรหัสกระเป๋าของลูกค้าคนนี้?'))admin({resetPass:true})};
   }
-  fetch(API+'/count',{method:'POST'}).then(function(r){return r.json()}).then(function(d){
-    if(typeof d.count==='number')$('memberCount').textContent=d.count.toLocaleString('en-US');
-  }).catch(function(){});
+  // อัปเดตจำนวนสมาชิกทุก 10 วินาที (หยุดตอนซ่อนแท็บ)
+  function updateCount(){
+    if(document.hidden)return;
+    fetch(API+'/count',{method:'POST',cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      if(typeof d.count==='number')$('memberCount').textContent=d.count.toLocaleString('en-US');
+    }).catch(function(){});
+  }
+  updateCount();
+  setInterval(updateCount,10000);
+  document.addEventListener('visibilitychange',updateCount);
   paint();
 })();
 </script>
