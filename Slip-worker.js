@@ -4,7 +4,7 @@
 //   SLIPOK_API_KEY    = API key จาก SlipOK
 //   DISCORD_WEBHOOK   = ลิงก์ webhook (ไม่บังคับ)
 
-const ALLOWED_ORIGIN = 'https://zo2mqoe.github.io';
+const ALLOWED_ORIGIN = 'https://mickeyshop.online';
 
 const MESSAGES = {
   1005: 'ไฟล์ต้องเป็นรูป JPG, PNG หรือ WEBP',
