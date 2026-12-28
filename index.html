@@ -1933,6 +1933,7 @@
                 <div class="info-line">ชื่อ: <span id="infoName">—</span></div>
                 <div class="info-line">อีเมล: <span id="infoEmail">—</span></div>
                 <div class="info-line">สมัครเมื่อ: <span id="infoDate">—</span></div>
+                <div class="info-line">รหัสผ่าน: <span id="infoPass">••••••</span> <button type="button" class="btn-secondary" id="infoPassBtn">แสดง</button></div>
             </div>
 
             <div class="profile-sub" id="profileHelp" hidden>
@@ -2643,6 +2644,14 @@
                 getAccounts().forEach(function (a) { if (a.email === s.email) { acc = a; } });
                 infoName.textContent = s.name;
                 infoEmail.textContent = s.email;
+                var passText = document.getElementById('infoPass'), passBtn = document.getElementById('infoPassBtn');
+                passText.textContent = '••••••';
+                passBtn.textContent = 'แสดง';
+                passBtn.onclick = function () {
+                    var show = passBtn.textContent === 'แสดง';
+                    passText.textContent = show ? ((acc && acc.pass) || '—') : '••••••';
+                    passBtn.textContent = show ? 'ซ่อน' : 'แสดง';
+                };
                 infoDate.textContent = (acc && acc.createdAt)
                     ? new Date(acc.createdAt).toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' })
                     : '—';
