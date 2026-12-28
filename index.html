@@ -3375,6 +3375,7 @@ dialog[open]{animation:mkIn .25s ease-out}
 <style>
 .wl-card{display:block;width:100%;margin:0 0 14px;padding:14px 18px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font:inherit;text-align:left;cursor:pointer}
 .wl-card b{display:block;font-size:26px}
+#wlLink,#wlSendLink,[data-pay]:not([data-pay="bank"]){display:none!important}
 #wlDialog{margin:auto;border:0;border-radius:24px;padding:20px;width:min(400px,92vw);max-height:88vh;color:#1E293B;text-align:center}
 #wlDialog::backdrop{background:rgba(15,50,90,.5)}
 #wlDialog input,#wlAdmin input{box-sizing:border-box;width:100%;margin:6px 0;padding:11px;border:1px solid #BFE3FF;border-radius:12px;font:inherit}
@@ -3404,7 +3405,8 @@ dialog[open]{animation:mkIn .25s ease-out}
 </dialog>
 <script>
 (function(){
-  var API='https://mickey-wallet.tanutham22.workers.dev';
+  // ใส่ลิงก์ Worker ใหม่ตรงนี้
+  var API='https://mickey-topup.tanutham22.workers.dev';
   var $=function(id){return document.getElementById(id)};
   function session(){try{return JSON.parse(localStorage.getItem('mickeySession'))}catch(e){return null}}
   function key(){var s=session();return s?'mkWallet:'+s.email:''}
@@ -3484,6 +3486,7 @@ dialog[open]{animation:mkIn .25s ease-out}
   function topup(btn,path,body,done){
     btn.disabled=true;$('wlMsg').textContent='กำลังตรวจสอบ...';
     api(path,body).then(function(d){
+      if(d.pending){done();$('wlMsg').textContent='✅ ส่งสลิปแล้ว รอร้านอนุมัติ';return}
       if(d.status!=='success'){$('wlMsg').textContent='❌ '+d.message;return}
       done();$('wlMsg').textContent='✅ เติม '+d.amount+' บาท คงเหลือ '+d.balance+' บาท';
     }).catch(function(){$('wlMsg').textContent='ยืนยันผลไม่ได้ ห้ามโอนหรือส่งซองซ้ำ กรุณาติดต่อร้านทาง LINE'})
@@ -3517,6 +3520,7 @@ dialog[open]{animation:mkIn .25s ease-out}
   function payAndBuy(path,body,clear){
     lock(true);say('กำลังตรวจสอบยอดเงิน...');
     api(path,body).then(function(d){
+      if(d.pending){clear();say('✅ ส่งสลิปแล้ว รอร้านอนุมัติ แล้วกลับมากดจ่ายด้วยยอดเงินในระบบ');return}
       if(d.status!=='success'){say('❌ '+d.message);return}
       clear();bought=false;
       if(d.balance<price()){say('เติมเข้าระบบแล้ว '+d.amount+' บาท (มี '+d.balance+' บาท) ยังไม่พอ ขาดอีก '+Math.round((price()-d.balance)*100)/100+' บาท');return}
@@ -3577,6 +3581,38 @@ dialog[open]{animation:mkIn .25s ease-out}
     $('wlABackup').onclick=function(){admin({list:true})};
     $('wlAGo').onclick=function(){admin({amount:Number($('wlAAmount').value)})};
     $('wlAReset').onclick=function(){if(confirm('ล้างรหัสกระเป๋าของลูกค้าคนนี้?'))admin({resetPass:true})};
+    // สลิปรออนุมัติ
+    $('wlAdmin').insertAdjacentHTML('beforeend','<div class="admin-section-title">🧾 สลิปรออนุมัติ</div><button type="button" class="wl-btn" id="wlSlips">โหลดรายการ</button><div id="wlSlipList"></div>');
+    var adminCall=function(data){
+      var k=sessionStorage.getItem('mkWalletAdmin')||prompt('รหัส ADMIN_KEY');
+      if(!k)return Promise.reject(new Error('ยกเลิก'));
+      data.key=k;
+      return post('/admin',data).then(function(d){
+        if(d.badKey)sessionStorage.removeItem('mkWalletAdmin');else sessionStorage.setItem('mkWalletAdmin',k);
+        if(d.status!=='success')throw new Error(d.message);
+        return d;
+      });
+    };
+    var loadSlips=function(){
+      adminCall({pending:true}).then(function(d){
+        var box=$('wlSlipList');box.textContent=d.slips.length?'':'ไม่มีรายการรอ';
+        d.slips.forEach(function(x){
+          var row=document.createElement('p');row.textContent='#'+x.id+' '+x.email+' ';
+          [['อนุมัติ','approve'],['ปฏิเสธ','reject']].forEach(function(t){
+            var b=document.createElement('button');b.type='button';b.textContent=t[0];
+            b.onclick=function(){
+              var data={};data[t[1]]=x.id;
+              if(t[1]==='approve'){data.amount=Number(prompt('ยอดเงินตามสลิป #'+x.id+' (บาท)'));if(!(data.amount>0))return}
+              else if(!confirm('ปฏิเสธสลิป #'+x.id+' ?'))return;
+              b.disabled=true;adminCall(data).then(loadSlips,function(e){alert(e.message)});
+            };
+            row.appendChild(b);
+          });
+          box.appendChild(row);
+        });
+      }).catch(function(e){$('wlSlipList').textContent='❌ '+e.message});
+    };
+    $('wlSlips').onclick=loadSlips;
     // นำเข้าสมาชิกเก่าจากข้อความแจ้งเตือนใน Discord
     $('wlAdmin').insertAdjacentHTML('beforeend','<div class="admin-section-title">📥 นำเข้าสมาชิกเก่า</div><textarea id="wlImp" rows="6" style="width:100%" placeholder="วางข้อความ สมาชิกใหม่สมัครสมาชิก จาก Discord ที่นี่"></textarea><button type="button" class="wl-btn" id="wlImpGo">นำเข้าเข้าระบบ</button><p id="wlImpMsg"></p>');
     $('wlImpGo').onclick=function(){
