@@ -3425,7 +3425,11 @@ dialog[open]{animation:mkIn .25s ease-out}
 
   // ส่งข้อมูลสมาชิกขึ้นเซิร์ฟเวอร์ (รวมบัญชีเก่าที่อยู่ในเครื่องนี้)
   function local(){try{return JSON.parse(localStorage.getItem('mickeyAccounts'))||[]}catch(e){return []}}
-  function post(path,body){return fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()})}
+  // วางลิงก์ Worker นับสมาชิกตรงนี้ (ไม่ต้องมี / ท้ายลิงก์)
+  var COUNT_API='';
+  function post(path,body){
+    if(path==='/member'&&COUNT_API)fetch(COUNT_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(function(){});
+    return fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()})}
   local().forEach(function(a){post('/member',{email:a.email,name:a.name,created:a.createdAt}).catch(function(){})});
   function keepToken(email,d){try{localStorage.setItem('mkWallet:'+email,d.token)}catch(e){}balance=d.balance}
   window.mkServerRegister=function(email,pass,name){
@@ -3573,13 +3577,35 @@ dialog[open]{animation:mkIn .25s ease-out}
     $('wlABackup').onclick=function(){admin({list:true})};
     $('wlAGo').onclick=function(){admin({amount:Number($('wlAAmount').value)})};
     $('wlAReset').onclick=function(){if(confirm('ล้างรหัสกระเป๋าของลูกค้าคนนี้?'))admin({resetPass:true})};
+    // นำเข้าสมาชิกเก่าจากข้อความแจ้งเตือนใน Discord
+    $('wlAdmin').insertAdjacentHTML('beforeend','<div class="admin-section-title">📥 นำเข้าสมาชิกเก่า</div><textarea id="wlImp" rows="6" style="width:100%" placeholder="วางข้อความ สมาชิกใหม่สมัครสมาชิก จาก Discord ที่นี่"></textarea><button type="button" class="wl-btn" id="wlImpGo">นำเข้าเข้าระบบ</button><p id="wlImpMsg"></p>');
+    $('wlImpGo').onclick=function(){
+      var btn=this, re=/ชื่อ:[ \t]*([^\n]+?)\s*\nอีเมล:[ \t]*(\S+@\S+)(?:\s*\nเวลา:[ \t]*(\d{1,2})\/(\d{1,2})\/(\d{4})\D+(\d{1,2}):(\d{2}))?/g;
+      var text=$('wlImp').value.replace(/\r/g,''), found={}, m;
+      while((m=re.exec(text))){
+        var year=Number(m[5]); if(year>2400)year-=543;
+        found[m[2].toLowerCase()]={email:m[2],name:m[1],created:m[3]?Date.UTC(year,m[4]-1,m[3],m[6]-7,m[7]):undefined};
+      }
+      var list=Object.keys(found).map(function(k){return found[k]}), ok=0, bad=0, i=0;
+      if(!list.length){$('wlImpMsg').textContent='ไม่พบข้อมูลสมาชิกในข้อความ';return}
+      btn.disabled=true;
+      (function next(){
+        if(i>=list.length){btn.disabled=false;$('wlImpMsg').textContent='ส่งสำเร็จ '+ok+' คน ไม่สำเร็จ '+bad+' คน';return}
+        $('wlImpMsg').textContent='กำลังส่ง '+(i+1)+'/'+list.length;
+        post('/member',list[i++]).then(function(d){if(d.status==='error')bad++;else ok++},function(){bad++}).then(next);
+      })();
+    };
   }
   // อัปเดตจำนวนสมาชิกทุก 10 วินาที (หยุดตอนซ่อนแท็บ)
+  // เปิดเว็บโดยเติม #debug ท้ายลิงก์ เพื่อดูสาเหตุที่ตัวเลขไม่ขึ้น
+  var debug=location.hash==='#debug';
+  function why(t){if(debug)alert('นับสมาชิกไม่ได้: '+t);debug=false}
   function updateCount(){
     if(document.hidden)return;
-    fetch(API+'/count',{method:'POST',cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    fetch((COUNT_API||API)+'/count',{method:'POST',cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
       if(typeof d.count==='number')$('memberCount').textContent=d.count.toLocaleString('en-US');
-    }).catch(function(){});
+      else why('เซิร์ฟเวอร์ตอบว่า '+JSON.stringify(d).slice(0,200));
+    }).catch(function(e){why(e.name+' '+e.message)});
   }
   updateCount();
   setInterval(updateCount,10000);
