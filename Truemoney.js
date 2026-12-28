@@ -37,7 +37,7 @@ async function redeemTW(voucherUrl) {
 
 // POST /redeem  { "link": "https://gift.truemoney.com/campaign/?v=..." }
 http.createServer((req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', process.env.SITE_ORIGIN || '*');
+  res.setHeader('Access-Control-Allow-Origin', process.env.SITE_ORIGIN || 'https://mickeyshop.online');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   if (req.method === 'OPTIONS') return res.end();
