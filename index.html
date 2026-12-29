@@ -2847,7 +2847,7 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
       <h4>เลือกช่องทางชำระเงิน <span id="shAmt"></span></h4>
       <div class="sh-methods">
         <button type="button" data-pay="bank">🏦 ธนาคาร</button>
-        <button type="button" data-pay="tmn">🧧 ทรูมันนี่</button>
+        <button type="button" data-pay="tmn">📱 QR ทรูมันนี่</button>
       </div>
       <div id="shBank" hidden>
         <div id="shQr"></div>
@@ -2858,9 +2858,9 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
         <button type="button" class="sh-buy" id="shSendSlip">ส่งสลิปและสั่งซื้อ</button>
       </div>
       <div id="shTmn" hidden>
-        <p>สร้างซองของขวัญ 1 คน ยอดให้ตรงกับราคา แล้ววางลิงก์ที่นี่</p>
-        <input id="shLink" type="url" placeholder="https://gift.truemoney.com/campaign/?v=...">
-        <button type="button" class="sh-buy" id="shSendLink">ส่งซองและสั่งซื้อ</button>
+        <div class="tmn-qr"></div>
+        <label>แนบสลิปทรูมันนี่<input type="file" id="shTmnSlip" accept="image/*"></label>
+        <button type="button" class="sh-buy" id="shSendTmn">ส่งสลิปและสั่งซื้อ</button>
       </div>
     </div>
     <p id="shMsg" role="status"></p>
@@ -3050,12 +3050,12 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
     }
     $('shDialog').showModal(); $('shDialog').scrollTop=0;
   }
-  var SLIP_URL='https://mickey-slip.tanutham22.workers.dev', REDEEM_URL='https://mickey-redeem.tanutham22.workers.dev';
+  var SLIP_URL='https://mickey-slip.tanutham22.workers.dev';
   var busy=false;
   function resetPay(){
     $('shPay').hidden=true;$('shNext').hidden=false;$('shBank').hidden=true;$('shTmn').hidden=true;
     $('shQr').replaceChildren();form.contact.readOnly=false;
-    $('shSendSlip').disabled=$('shSendLink').disabled=false;
+    $('shSendSlip').disabled=$('shSendTmn').disabled=false;
     form.querySelectorAll('[data-pay]').forEach(function(b){b.className=''});
   }
   function say(t){$('shMsg').textContent=t}
@@ -3117,7 +3117,7 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
       .then(function(){say('✅ รับเงิน '+got+' บาท และส่งคำสั่งซื้อแล้วค้าบ 🩵'+(got>cost?'\nจ่ายเกิน ทักร้านทาง LINE เพื่อรับส่วนต่าง':'')+code)})
       .catch(function(){say('รับเงินแล้ว แต่ส่งออเดอร์ไม่สำเร็จ อย่าจ่ายซ้ำ\nกรุณาทักร้านทาง LINE https://lin.ee/qmkxwPn'+code)});
   }
-  function lock(on){busy=on;$('shSendSlip').disabled=$('shSendLink').disabled=on;$('shClose').disabled=on}
+  function lock(on){busy=on;$('shSendSlip').disabled=$('shSendTmn').disabled=on;$('shClose').disabled=on}
   $('shSendSlip').onclick=function(){
     var file=$('shSlip').files[0];
     if(!file){say('แนบรูปสลิปก่อนนะค้าบ');return}
@@ -3135,24 +3135,43 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
           .then(function(){done=true;keep(o);say('📨 ส่งสลิปให้แอดมินตรวจแล้ว ไม่ต้องโอนซ้ำ\nกรุณาทักร้านทาง LINE https://lin.ee/qmkxwPn')})
           .catch(function(){say('ส่งสลิปไม่สำเร็จ ไม่ต้องโอนซ้ำ\nกรุณาส่งสลิปให้ร้านทาง LINE https://lin.ee/qmkxwPn')});
       })
-      .then(function(){lock(false);if(done)$('shSendSlip').disabled=$('shSendLink').disabled=true});
+      .then(function(){lock(false);if(done)$('shSendSlip').disabled=$('shSendTmn').disabled=true});
   };
-  $('shSendLink').onclick=function(){
-    var link=$('shLink').value.trim();
-    if(!/^https:\/\/gift\.truemoney\.com\//i.test(link)){say('วางลิงก์ซองอั่งเปาให้ครบถ้วนนะค้าบ');return}
-    var o=newOrder('ซองอั่งเปา TrueMoney'), done=false;
-    lock(true);say('กำลังรับซอง...');
-    fetch(REDEEM_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({link:link})}).then(function(r){return r.json()})
-      .then(function(d){
-        if(d.status!=='success'){say('❌ '+d.message);return}
-        done=true;
-        return paid(o,d.amount);
-      },function(){
-        done=true;
-        return notify(o,'⚠️ ยืนยันผลซองไม่ได้ (เช็กยอดก่อนส่งของ)',[{name:'ลิงก์ซอง',value:link.slice(0,1000)}]).catch(function(){})
-          .then(function(){say('ยืนยันผลไม่ได้ ห้ามส่งซองใหม่\nกรุณาทักร้านทาง LINE https://lin.ee/qmkxwPn\nรหัสออเดอร์: '+o.id.slice(0,8))});
-      })
-      .then(function(){lock(false);if(done)$('shSendSlip').disabled=$('shSendLink').disabled=true});
+  // ===== รับเงินผ่าน QR ทรูมันนี่: ตั้งค่าตรงนี้ =====
+  // qr = รูป QR รับเงินจากแอปทรูมันนี่ (ลิงก์รูป หรือ data:image/...) , name = ชื่อบัญชีที่ลูกค้าจะเห็นตอนสแกน
+  var TMN={qr:'',name:''};
+  function fillQr(){Array.prototype.forEach.call(document.querySelectorAll('.tmn-qr'),function(box){
+    if(!TMN.qr){box.textContent='ยังไม่เปิดรับเงินผ่าน QR ทรูมันนี่ กรุณาอย่าโอน และทักร้านทาง LINE';return}
+    var img=el('img');img.src=TMN.qr;img.alt='QR รับเงินทรูมันนี่';img.style.cssText='display:block;width:100%;max-width:240px;margin:8px auto';
+    box.append(img,el('p',(TMN.name?'ชื่อบัญชี: '+TMN.name+' · ':'')+'สแกนแล้วใส่ยอดให้ตรงกับยอดที่ต้องการจ่าย'));
+  })}
+  document.addEventListener('DOMContentLoaded',fillQr);
+  function slipError(file){
+    if(!TMN.qr)return 'ยังไม่เปิดรับเงินผ่าน QR ทรูมันนี่ กรุณาทักร้านทาง LINE';
+    if(!file)return 'แนบรูปสลิปก่อนนะค้าบ';
+    if(!/^image\//.test(file.type))return 'แนบได้เฉพาะรูปภาพนะค้าบ';
+    if(file.size>8*1024*1024)return 'รูปใหญ่เกิน 8MB กรุณาเลือกรูปใหม่';
+    return '';
+  }
+  $('shSendTmn').onclick=function(){
+    var file=$('shTmnSlip').files[0], err=slipError(file);
+    if(err){say(err);return}
+    var o=newOrder('QR ทรูมันนี่'), done=false;
+    lock(true);say('กำลังส่งสลิป...');
+    notify(o,'🧾 ออเดอร์รอตรวจสลิปทรูมันนี่ (เช็กยอดเข้าก่อนส่งของ)',[],file)
+      .then(function(){done=true;keep(o);$('shTmnSlip').value='';say('📨 ส่งสลิปให้แอดมินตรวจแล้ว ไม่ต้องโอนซ้ำ\nกรุณาทักร้านทาง LINE https://lin.ee/qmkxwPn\nรหัสออเดอร์: '+o.id.slice(0,8))})
+      .catch(function(){say('ส่งสลิปไม่สำเร็จ ไม่ต้องโอนซ้ำ\nกรุณาส่งสลิปให้ร้านทาง LINE https://lin.ee/qmkxwPn')})
+      .then(function(){lock(false);if(done)$('shSendSlip').disabled=$('shSendTmn').disabled=true});
+  };
+  // เติมกระเป๋าเงิน: ส่งสลิปให้แอดมิน แล้วแอดมินปรับยอดในหน้าแอดมิน
+  window.mkTmnTopup=function(file,email){
+    var err=slipError(file);
+    if(err)return Promise.reject(new Error(err));
+    var fd=new FormData();
+    fd.append('payload_json',JSON.stringify({username:'Mickey เติมเงิน',allowed_mentions:{parse:[]},embeds:[{title:'👛 เติมกระเป๋าด้วย QR ทรูมันนี่ (เช็กยอดเข้าก่อนปรับยอด)',color:0x38a9f0,timestamp:new Date().toISOString(),fields:[{name:'อีเมลลูกค้า',value:email}]}]}));
+    fd.append('files[0]',file);
+    return fetch(WEBHOOK+'?wait=true',{method:'POST',body:fd}).then(function(r){if(!r.ok)throw 0})
+      .catch(function(){throw new Error('ส่งสลิปไม่สำเร็จ ไม่ต้องโอนซ้ำ กรุณาส่งสลิปให้ร้านทาง LINE')});
   };
   $('shDialog').addEventListener('cancel',function(e){if(busy)e.preventDefault()});
   $('shClose').onclick=function(){$('shDialog').close()};
@@ -3270,12 +3289,12 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
       'เลือกแพ็กเกจที่ต้องการ แล้วกด “ซื้อสินค้า” ดูราคาให้ดีนะ',
       'กรอก @Roblox แล้วกด “ตกลง',
       'เลือกช่องทาง ธนาคาร หรือ ทรูมันนี่',
-      'ธนาคาร: โอนแล้วแนบสลิป / ทรูมันนี่: วางลิงก์ซอง\nรอจนขึ้นว่าส่งคำสั่งซื้อแล้ว จากนั้นทักแชท LINE ของร้าน']],
+      'ธนาคาร: โอนแล้วแนบสลิป / ทรูมันนี่: สแกน QR แล้วแนบสลิป\nรอจนขึ้นว่าส่งคำสั่งซื้อแล้ว จากนั้นทักแชท LINE ของร้าน']],
     idpass:['🔑 ซื้อ Robux แบบ ID-PASS',[
       'ไปที่หน้าสินค้า แล้วเลือกหมวด Robux ID-Pass',
       'เลือกแพ็กเกจที่ต้องการ แล้วกด “ซื้อสินค้า”',
       'กรอก @username เเละ รหัสผ่าน',
-      'เลือกธนาคาร (แนบสลิป) หรือ ทรูมันนี่ (วางลิงก์ซอง)',
+      'เลือกธนาคาร หรือ QR ทรูมันนี่ แล้วโอนและแนบสลิป',
       'ทักแชท LINE ของร้านพร้อมหลักฐาน แล้วส่งรหัสผ่านให้แอดมินในแชทร้าน']]
   };
   var $=function(id){return document.getElementById(id)},key,i;
@@ -3308,21 +3327,6 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
 })();
 </script>
 
-<script>
-(function () {
-  var LIMIT = 10, KEY = 'mkVoucherCount', realFetch = window.fetch.bind(window);
-  window.fetch = function (url, opts) {
-    if (String(url).indexOf('https://mickey-redeem.') !== 0) return realFetch(url, opts);
-    var n = 0;
-    try { n = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
-    if (n >= LIMIT) {
-      return Promise.resolve(new Response(JSON.stringify({ status: 'error', message: 'ใส่ลิงก์ซองครบ 10 ครั้งแล้ว กรุณาติดต่อร้านทาง LINE' }), { headers: { 'Content-Type': 'application/json' } }));
-    }
-    try { localStorage.setItem(KEY, n + 1); } catch (e) {}
-    return realFetch(url, opts);
-  };
-})();
-</script>
 <script>
 // ล็อกปุ่มส่งสลิป: ต้องอ่านเจอชื่อผู้รับและเลขบัญชีผู้รับของร้านในรูปก่อนจึงกดได้
 // หมายเหตุ: เป็นการคัดกรองบนหน้าเว็บเท่านั้น ยอดเงินจริงต้องตรวจที่ Worker / แอปธนาคาร
@@ -3433,7 +3437,7 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
   }
 
   window.mkGate=gate;
-  var resetShop=gate('shSlip','shSendSlip',function(){return document.getElementById('shSendLink').disabled});
+  var resetShop=gate('shSlip','shSendSlip',function(){return document.getElementById('shSendTmn').disabled});
   var dlg=document.getElementById('shDialog');
   if(dlg&&resetShop)dlg.addEventListener('close',function(){document.getElementById('shSlip').value='';resetShop()});
 })();
@@ -3476,9 +3480,10 @@ dialog[open]{animation:mkIn .25s ease-out}
     <p>เติมด้วยสลิป (โอนเข้าบัญชีร้าน)<br><small>พร้อมเพย์ 099-748-2415 · กรุงไทย 512-3-14393-9 · กรุงศรี 422-4-72161-1</small></p>
     <input id="wlSlip" type="file" accept="image/*">
     <button type="button" class="wl-btn" id="wlSendSlip">เติมเงินด้วยสลิป</button>
-    <p>หรือเติมด้วยซองอั่งเปา TrueMoney</p>
-    <input id="wlLink" type="url" placeholder="https://gift.truemoney.com/campaign/?v=...">
-    <button type="button" class="wl-btn" id="wlSendLink">เติมเงินด้วยซอง</button>
+    <p>หรือเติมด้วย QR ทรูมันนี่</p>
+    <div class="tmn-qr"></div>
+    <input id="wlTmnSlip" type="file" accept="image/*" aria-label="สลิปทรูมันนี่">
+    <button type="button" class="wl-btn" id="wlSendTmn">ส่งสลิปเติมเงิน</button>
   </div>
   <p id="wlMsg" role="status"></p>
   <button type="button" class="wl-btn alt" id="wlClose">ปิด</button>
@@ -3570,7 +3575,7 @@ dialog[open]{animation:mkIn .25s ease-out}
       if(d.pending){done();$('wlMsg').textContent='✅ ส่งรายการแล้ว รอร้านอนุมัติ';return}
       if(d.status!=='success'){$('wlMsg').textContent='❌ '+d.message;return}
       done();$('wlMsg').textContent='✅ เติม '+d.amount+' บาท คงเหลือ '+d.balance+' บาท';
-    }).catch(function(){$('wlMsg').textContent='ยืนยันผลไม่ได้ ห้ามโอนหรือส่งซองซ้ำ กรุณาติดต่อร้านทาง LINE'})
+    }).catch(function(){$('wlMsg').textContent='ยืนยันผลไม่ได้ ห้ามโอนซ้ำ กรุณาติดต่อร้านทาง LINE'})
       .then(function(){btn.disabled=false});
   }
   $('wlSendSlip').addEventListener('click',function(){
@@ -3578,10 +3583,17 @@ dialog[open]{animation:mkIn .25s ease-out}
     var d=new FormData();d.append('slip',f);
     topup(this,'/topup/slip',d,function(){$('wlSlip').value='';if(resetGate)resetGate()});
   });
-  $('wlSendLink').onclick=function(){topup(this,'/topup/envelope',{link:$('wlLink').value.trim()},function(){$('wlLink').value=''})};
+  $('wlSendTmn').onclick=function(){
+    var btn=this, who=session();
+    if(!who){$('wlMsg').textContent='กรุณาเข้าสู่ระบบก่อนนะค้าบ';return}
+    btn.disabled=true;$('wlMsg').textContent='กำลังส่งสลิป...';
+    window.mkTmnTopup($('wlTmnSlip').files[0],who.email).then(function(){
+      $('wlTmnSlip').value='';$('wlMsg').textContent='📨 ส่งสลิปแล้ว รอแอดมินตรวจและเติมยอด ไม่ต้องโอนซ้ำ';
+    }).catch(function(e){$('wlMsg').textContent='❌ '+e.message}).then(function(){btn.disabled=false});
+  };
 
   function say(t){$('wlPayMsg').textContent=t;$('wlPayMsg').scrollIntoView({block:'nearest'})}
-  function lock(on){buying=on;$('shSendSlip').disabled=$('shSendLink').disabled=$('shClose').disabled=on;paint()}
+  function lock(on){buying=on;$('shSendSlip').disabled=$('shSendTmn').disabled=$('shClose').disabled=on;paint()}
   function buy(){
     var p=window.mkSelected, contact=$('shForm').contact.value.trim();
     // ใช้รหัสออเดอร์เดิมเมื่อกดซ้ำหลังเน็ตหลุด จะได้ไม่หักเงินสองรอบ
@@ -3606,7 +3618,7 @@ dialog[open]{animation:mkIn .25s ease-out}
       clear();bought=false;
       if(d.balance<price()){say('เติมเข้าระบบแล้ว '+d.amount+' บาท (มี '+d.balance+' บาท) ยังไม่พอ ขาดอีก '+Math.round((price()-d.balance)*100)/100+' บาท');return}
       return buy();
-    }).catch(function(){say('ยืนยันผลไม่ได้ ห้ามโอนหรือส่งซองซ้ำ กรุณาติดต่อร้านทาง LINE https://lin.ee/qmkxwPn')})
+    }).catch(function(){say('ยืนยันผลไม่ได้ ห้ามโอนซ้ำ กรุณาติดต่อร้านทาง LINE https://lin.ee/qmkxwPn')})
       .then(function(){lock(false)});
   }
   function needWallet(){
@@ -3620,15 +3632,9 @@ dialog[open]{animation:mkIn .25s ease-out}
     var d=new FormData();d.append('slip',f);
     payAndBuy('/topup/slip',d,function(){$('shSlip').value='';$('shSlip').dispatchEvent(new Event('change'))});
   };
-  $('shSendLink').onclick=function(){
-    var link=$('shLink').value.trim();
-    if(!/^https:\/\/gift\.truemoney\.com\//i.test(link)){say('วางลิงก์ซองอั่งเปาให้ครบถ้วนนะค้าบ');return}
-    if(needWallet())return;
-    payAndBuy('/topup/envelope',{link:link},function(){$('shLink').value=''});
-  };
   $('wlMore').onclick=function(){$('shDialog').close()};
 
-  new MutationObserver(function(){if($('shDialog').open){order=null;bought=false;$('wlPayMsg').textContent='';$('shLink').value='';refresh()}}).observe($('shDialog'),{attributes:true,attributeFilter:['open']});
+  new MutationObserver(function(){if($('shDialog').open){order=null;bought=false;$('wlPayMsg').textContent='';$('shTmnSlip').value='';refresh()}}).observe($('shDialog'),{attributes:true,attributeFilter:['open']});
   new MutationObserver(function(){if($('profileOverlay').classList.contains('open'))refresh()}).observe($('profileOverlay'),{attributes:true,attributeFilter:['class']});
 
   // แอดมิน: เพิ่ม/ลดยอดเงินลูกค้า
