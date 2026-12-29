@@ -1987,14 +1987,15 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
                 <div class="admin-table-wrap">
                     <table class="admin-table">
                         <thead>
-                            <tr><th>ชื่อ</th><th>อีเมล</th><th>สมัครเมื่อ</th></tr>
+                            <tr><th>ชื่อ</th><th>อีเมล</th><th>สมัครเมื่อ</th><th>ยอดเงิน</th><th>ออเดอร์</th></tr>
                         </thead>
                         <tbody id="adminMemberRows"></tbody>
                     </table>
                 </div>
                 <div class="admin-empty" id="adminMemberEmpty" hidden>ยังไม่มีสมาชิกในระบบ</div>
 
-                <p class="admin-note">ℹ️ ข้อมูลสมาชิกถูกเก็บไว้ในเครื่องนี้ (localStorage) เหมาะสำหรับร้านขนาดเล็ก/ทดสอบ หากจะเปิดให้คนทั่วไปเข้าถึงผ่านเว็บจริง ควรต่อเซิร์ฟเวอร์เพื่อตรวจรหัสผ่านฝั่งเซิร์ฟเวอร์ ห้ามเผยแพร่ไฟล์โดยตรงถ้าต้องการจำกัดการเข้าถึงอย่างจริงจัง</p>
+                <p class="admin-note" id="adminSource" role="status"></p>
+                <button type="button" class="admin-btn soft" id="adminReload">🔄 อัปเดตรายชื่อ</button>
             </div>
         </div>
     </div>
@@ -2691,6 +2692,7 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
                     ? ('เข้าระบบในฐานะ: ' + a.user + ' · ' + fmtAdminDate(a.at) + ' ' + fmtAdminTime(a.at))
                     : 'เข้าระบบแอดมินแล้ว';
                 renderAdmin();
+                loadMembers(true);
             }
 
             function closeAdmin() {
@@ -2702,28 +2704,64 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
 
             function adminLogOut() {
                 clearAdminSession();
+                serverMembers = null;
+                sessionStorage.removeItem('mkWalletAdmin');
+                adminMemberRows.innerHTML = '';
                 navAdminBtn.hidden = true;
                 adminLoginForm.reset();
                 showAdminLogin();
                 closeAdmin();
             }
 
-            function renderAdmin() {
-                var allAccounts = getAccounts();
-                var q = (adminSearch.value || '').trim().toLowerCase();
-                var accounts = allAccounts.filter(function (a) {
-                    if (!q) { return true; }
-                    return (a.name || '').toLowerCase().indexOf(q) >= 0 || (a.email || '').toLowerCase().indexOf(q) >= 0;
+            var serverMembers = null, loadingMembers = false;
+
+            function memberList() {
+                return serverMembers || getAccounts().map(function (a) {
+                    return { name: a.name, email: a.email, created: a.createdAt };
                 });
+            }
 
-                adminMemberRows.innerHTML = accounts.map(function (a) {
-                    return '<tr><td>' + esc(a.name || '—') + '</td><td>' + esc(a.email || '—')
-                        + '</td><td>' + fmtAdminDate(a.createdAt) + '</td></tr>';
+            function renderAdmin() {
+                var all = memberList();
+                var q = (adminSearch.value || '').trim().toLowerCase();
+                adminMemberRows.innerHTML = all.filter(function (m) {
+                    return !q || (m.name || '').toLowerCase().indexOf(q) >= 0 || (m.email || '').toLowerCase().indexOf(q) >= 0;
+                }).map(function (m) {
+                    return '<tr><td>' + esc(m.name || '—') + '</td><td>' + esc(m.email || '—')
+                        + '</td><td>' + fmtAdminDate(m.created) + '</td><td>' + esc(m.balance == null ? '—' : m.balance)
+                        + '</td><td>' + esc(m.orders == null ? '—' : m.orders) + '</td></tr>';
                 }).join('');
-                adminMemberEmpty.hidden = allAccounts.length !== 0;
+                adminMemberEmpty.hidden = all.length !== 0;
+                document.getElementById('statMembers').textContent = all.length;
+            }
 
-                document.getElementById('statMembers').textContent = allAccounts.length;
-                }
+            // ดึงสมาชิกทั้งหมดจาก Worker (ask = ให้ถามรหัส ADMIN_KEY ได้)
+            function loadMembers(ask) {
+                var note = document.getElementById('adminSource');
+                var key = sessionStorage.getItem('mkWalletAdmin') || (ask ? prompt('รหัส ADMIN_KEY') : '');
+                if (!key) { note.textContent = 'แสดงเฉพาะสมาชิกในเครื่องนี้ กดอัปเดตรายชื่อเพื่อดึงทั้งหมด'; return; }
+                if (loadingMembers) { return; }
+                loadingMembers = true;
+                fetch('https://mickey-topup.tanutham22.workers.dev/admin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ list: true, key: key })
+                }).then(function (r) { return r.json(); }).then(function (d) {
+                    if (d.badKey) { sessionStorage.removeItem('mkWalletAdmin'); }
+                    if (d.status !== 'success' || !d.members) { throw new Error(d.message || 'ไม่มีข้อมูลสมาชิก'); }
+                    sessionStorage.setItem('mkWalletAdmin', key);
+                    serverMembers = d.members;
+                    renderAdmin();
+                    note.textContent = 'ข้อมูลจากเซิร์ฟเวอร์ อัปเดตเมื่อ ' + fmtAdminTime(Date.now());
+                }).catch(function (e) {
+                    note.textContent = 'อัปเดตไม่สำเร็จ: ' + e.message;
+                }).then(function () { loadingMembers = false; });
+            }
+
+            document.getElementById('adminReload').addEventListener('click', function () { loadMembers(true); });
+            setInterval(function () {
+                if (!document.hidden && !adminPanel.hidden && adminOverlay.classList.contains('open')) { loadMembers(false); }
+            }, 30000);
 
             adminLoginForm.addEventListener('submit', function (e) {
                 e.preventDefault();
@@ -2743,13 +2781,14 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
             adminSearch.addEventListener('input', renderAdmin);
 
             adminExportBtn.addEventListener('click', function () {
-                var accounts = getAccounts();
-                var lines = ['"ชื่อ","อีเมล","สมัครเมื่อ"'];
-                accounts.forEach(function (a) {
-                    lines.push('"' + String(a.name || '').replace(/"/g, '""') + '"'
-                        + ',"' + String(a.email || '').replace(/"/g, '""') + '"'
-                        + ',"' + fmtAdminDate(a.createdAt).replace(/"/g, '""') + '"');
-                });
+                var cell = function (v) {
+                    v = String(v == null ? '' : v);
+                    if (/^[=+\-@]/.test(v)) { v = "'" + v; }
+                    return '"' + v.replace(/"/g, '""') + '"';
+                };
+                var lines = [['ชื่อ', 'อีเมล', 'สมัครเมื่อ', 'ยอดเงิน', 'ออเดอร์']].concat(memberList().map(function (m) {
+                    return [m.name, m.email, fmtAdminDate(m.created), m.balance, m.orders];
+                })).map(function (r) { return r.map(cell).join(','); });
                 var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
                 var url = URL.createObjectURL(blob);
                 var link = document.createElement('a');
