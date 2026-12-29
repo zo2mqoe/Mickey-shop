@@ -2872,6 +2872,10 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
 .sh-line{text-align:center;margin:16px}
 .sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;max-width:1100px;margin:0 auto;padding:12px 20px 30px}
 .guide-help[hidden]{display:none!important}
+.sh-grid.sh-two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:720px;padding-left:12px;padding-right:12px;gap:12px}
+.sh-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sh-col .sh-card{flex:1;width:100%}
+@media(max-width:480px){.sh-col .sh-card{padding:12px}.sh-col .sh-sec{font-size:1rem}}
 .sh-sec{grid-column:1/-1;text-align:center;color:var(--deep-blue);font-size:1.3rem;margin-top:8px}
 .sh-soon{grid-column:1/-1;justify-self:center;width:min(320px,100%);box-sizing:border-box}
 #shTabs[hidden]{display:none}
@@ -2970,10 +2974,12 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
       var b=el('button',c[1],c[0]===cat?'on':'');b.type='button';b.onclick=function(){cat=c[0];render()};return b}));
     $('shLine').hidden=cat!==cats[1][0];
     $('shGrid').replaceChildren();
+    $('shGrid').classList.toggle('sh-two',group===2);
     (group===2?[cats[2],cats[3]]:[cats.filter(function(c){return c[0]===cat})[0]]).forEach(function(c){
-    if(group===2)$('shGrid').append(el('h3',c[1],'sh-sec'));
+    var box2=$('shGrid');
+    if(group===2){box2=el('div','','sh-col');$('shGrid').append(box2);box2.append(el('h3',c[1],'sh-sec'))}
     var items=products.filter(function(p){return p.cat===c[0]});
-    $('shGrid').append.apply($('shGrid'),items.map(function(p){
+    box2.append.apply(box2,items.map(function(p){
       var d=el('div','',p.img?'sh-card sh-soon':'sh-card'), b=el('button','สั่งซื้อ','sh-buy'); b.type='button';
       b.onclick=function(){open(p)};
       var n=p.cat==='Robux ID-PASS'?parseInt(p.name.replace(/,/g,''),10):0;
@@ -2986,7 +2992,7 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
         d.append(el('h3','🩵 บริการเติม Robux : '+amt.toLocaleString('en-US')+' Robux'),box,b);
       }else d.append(el('h3',p.icon+' '+p.name),el('p',p.detail),el('div',p.price.toLocaleString()+' บาท','sh-price'),b);
       return d}));
-    if(!items.length){var soon=el('div','','sh-card sh-soon');soon.append(el('h3','กำลังเตรียมสินค้า 🩵'),el('p','สอบถามได้ทาง LINE ของร้านนะค้าบ'));$('shGrid').append(soon)}
+    if(!items.length){var soon=el('div','','sh-card sh-soon');soon.append(el('h3','กำลังเตรียมสินค้า 🩵'),el('p','สอบถามได้ทาง LINE ของร้านนะค้าบ'));box2.append(soon)}
     });
     var isId=cat==='Robux ID-PASS';
     $('shIdInfo').hidden=false;
