@@ -2145,11 +2145,11 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
             }
 
             window.mkPromptPay = buildPromptPayPayload;
-            function buildPromptPayPayload(amount) {
+            function buildPromptPayPayload(amount, walletId) {
                 var no = '0997482415';
                 var target = '0066' + no.slice(1);
                 var sub00 = '00' + tl2(16) + 'A000000677010111';
-                var sub01 = '01' + tl2(target.length) + target;
+                var sub01 = walletId ? '03' + tl2(walletId.length) + walletId : '01' + tl2(target.length) + target;
                 var tag29 = '29' + tl2(sub00.length + sub01.length) + sub00 + sub01;
                 var amt = Number(amount).toFixed(2);
                 var body = '000201010212' + tag29 + '5303764' + '54' + tl2(amt.length) + amt + '5802TH';
@@ -3074,6 +3074,7 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
     var bank=b.dataset.pay==='bank';
     form.querySelectorAll('[data-pay]').forEach(function(x){x.className=x===b?'on':''});
     $('shBank').hidden=!bank;$('shTmn').hidden=bank;say('');
+    if(!bank)window.mkTmnQr($('shTmn').querySelector('.tmn-qr'),selected.price);
     if(bank&&!$('shQr').firstChild&&typeof qrcode!=='undefined'&&window.mkPromptPay){
       var q=qrcode(0,'M');q.addData(window.mkPromptPay(Number(selected.price)));q.make();$('shQr').innerHTML=q.createSvgTag(4,2);
     }
@@ -3138,16 +3139,22 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
       .then(function(){lock(false);if(done)$('shSendSlip').disabled=$('shSendTmn').disabled=true});
   };
   // ===== รับเงินผ่าน QR ทรูมันนี่: ตั้งค่าตรงนี้ =====
-  // qr = รูป QR รับเงินจากแอปทรูมันนี่ (ลิงก์รูป หรือ data:image/...) , name = ชื่อบัญชีที่ลูกค้าจะเห็นตอนสแกน
-  var TMN={qr:'',name:''};
-  function fillQr(){Array.prototype.forEach.call(document.querySelectorAll('.tmn-qr'),function(box){
-    if(!TMN.qr){box.textContent='ยังไม่เปิดรับเงินผ่าน QR ทรูมันนี่ กรุณาอย่าโอน และทักร้านทาง LINE';return}
-    var img=el('img');img.src=TMN.qr;img.alt='QR รับเงินทรูมันนี่';img.style.cssText='display:block;width:100%;max-width:240px;margin:8px auto';
-    box.append(img,el('p',(TMN.name?'ชื่อบัญชี: '+TMN.name+' · ':'')+'สแกนแล้วใส่ยอดให้ตรงกับยอดที่ต้องการจ่าย'));
-  })}
-  document.addEventListener('DOMContentLoaded',fillQr);
+  // id = e-Wallet ID 15 หลักของร้าน (ดูได้จาก QR รับเงินในแอปทรูมันนี่) , name = ชื่อบัญชีที่ลูกค้าจะเห็นตอนสแกน
+  var TMN={id:'',name:''};
+  var tmnReady=/^\d{15}$/.test(TMN.id);
+  window.mkTmnQr=function(box,amount){
+    box.replaceChildren();
+    if(!tmnReady){box.textContent='ยังไม่เปิดรับเงินผ่าน QR ทรูมันนี่ กรุณาอย่าโอน และทักร้านทาง LINE';return}
+    amount=Number(amount);
+    if(!(amount>0))return;
+    if(typeof qrcode==='undefined'){box.textContent='โหลดตัวสร้าง QR ไม่สำเร็จ กรุณารีเฟรชหน้า';return}
+    var q=qrcode(0,'M');q.addData(window.mkPromptPay(amount,TMN.id));q.make();
+    box.innerHTML=q.createSvgTag(4,8);
+    var svg=box.firstChild;svg.style.cssText='display:block;margin:8px auto;max-width:100%;height:auto';
+    box.append(el('p',(TMN.name?'ชื่อบัญชี: '+TMN.name+' · ':'')+'ยอด '+amount.toLocaleString('th-TH')+' บาท'));
+  };
   function slipError(file){
-    if(!TMN.qr)return 'ยังไม่เปิดรับเงินผ่าน QR ทรูมันนี่ กรุณาทักร้านทาง LINE';
+    if(!tmnReady)return 'ยังไม่เปิดรับเงินผ่าน QR ทรูมันนี่ กรุณาทักร้านทาง LINE';
     if(!file)return 'แนบรูปสลิปก่อนนะค้าบ';
     if(!/^image\//.test(file.type))return 'แนบได้เฉพาะรูปภาพนะค้าบ';
     if(file.size>8*1024*1024)return 'รูปใหญ่เกิน 8MB กรุณาเลือกรูปใหม่';
@@ -3164,11 +3171,11 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
       .then(function(){lock(false);if(done)$('shSendSlip').disabled=$('shSendTmn').disabled=true});
   };
   // เติมกระเป๋าเงิน: ส่งสลิปให้แอดมิน แล้วแอดมินปรับยอดในหน้าแอดมิน
-  window.mkTmnTopup=function(file,email){
+  window.mkTmnTopup=function(file,email,amount){
     var err=slipError(file);
     if(err)return Promise.reject(new Error(err));
     var fd=new FormData();
-    fd.append('payload_json',JSON.stringify({username:'Mickey เติมเงิน',allowed_mentions:{parse:[]},embeds:[{title:'👛 เติมกระเป๋าด้วย QR ทรูมันนี่ (เช็กยอดเข้าก่อนปรับยอด)',color:0x38a9f0,timestamp:new Date().toISOString(),fields:[{name:'อีเมลลูกค้า',value:email}]}]}));
+    fd.append('payload_json',JSON.stringify({username:'Mickey เติมเงิน',allowed_mentions:{parse:[]},embeds:[{title:'👛 เติมกระเป๋าด้วย QR ทรูมันนี่ (เช็กยอดเข้าก่อนปรับยอด)',color:0x38a9f0,timestamp:new Date().toISOString(),fields:[{name:'อีเมลลูกค้า',value:email},{name:'ยอดที่แจ้งโอน',value:amount+' บาท'}]}]}));
     fd.append('files[0]',file);
     return fetch(WEBHOOK+'?wait=true',{method:'POST',body:fd}).then(function(r){if(!r.ok)throw 0})
       .catch(function(){throw new Error('ส่งสลิปไม่สำเร็จ ไม่ต้องโอนซ้ำ กรุณาส่งสลิปให้ร้านทาง LINE')});
@@ -3481,7 +3488,8 @@ dialog[open]{animation:mkIn .25s ease-out}
     <input id="wlSlip" type="file" accept="image/*">
     <button type="button" class="wl-btn" id="wlSendSlip">เติมเงินด้วยสลิป</button>
     <p>หรือเติมด้วย QR ทรูมันนี่</p>
-    <div class="tmn-qr"></div>
+    <input id="wlTmnAmt" type="number" min="1" step="1" placeholder="จำนวนเงินที่จะเติม (บาท)">
+    <div class="tmn-qr" id="wlTmnQr"></div>
     <input id="wlTmnSlip" type="file" accept="image/*" aria-label="สลิปทรูมันนี่">
     <button type="button" class="wl-btn" id="wlSendTmn">ส่งสลิปเติมเงิน</button>
   </div>
@@ -3583,11 +3591,14 @@ dialog[open]{animation:mkIn .25s ease-out}
     var d=new FormData();d.append('slip',f);
     topup(this,'/topup/slip',d,function(){$('wlSlip').value='';if(resetGate)resetGate()});
   });
+  $('wlTmnAmt').oninput=function(){window.mkTmnQr($('wlTmnQr'),this.value)};
   $('wlSendTmn').onclick=function(){
     var btn=this, who=session();
     if(!who){$('wlMsg').textContent='กรุณาเข้าสู่ระบบก่อนนะค้าบ';return}
     btn.disabled=true;$('wlMsg').textContent='กำลังส่งสลิป...';
-    window.mkTmnTopup($('wlTmnSlip').files[0],who.email).then(function(){
+    var amt=Number($('wlTmnAmt').value);
+    if(!(amt>0)){$('wlMsg').textContent='ใส่จำนวนเงินก่อนนะค้าบ';btn.disabled=false;return}
+    window.mkTmnTopup($('wlTmnSlip').files[0],who.email,amt).then(function(){
       $('wlTmnSlip').value='';$('wlMsg').textContent='📨 ส่งสลิปแล้ว รอแอดมินตรวจและเติมยอด ไม่ต้องโอนซ้ำ';
     }).catch(function(e){$('wlMsg').textContent='❌ '+e.message}).then(function(){btn.disabled=false});
   };
