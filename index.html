@@ -3160,10 +3160,16 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
     var file=$('shTmnSlip').files[0], err=slipError(file);
     if(err){say(err);return}
     var o=newOrder('QR ทรูมันนี่'), done=false;
-    lock(true);say('กำลังส่งสลิป...');
-    notify(o,'🧾 ออเดอร์รอตรวจสลิปทรูมันนี่ (เช็กยอดเข้าก่อนส่งของ)',[],file)
-      .then(function(){done=true;keep(o);$('shTmnSlip').value='';say('📨 ส่งสลิปให้แอดมินตรวจแล้ว ไม่ต้องโอนซ้ำ\nกรุณาทักร้านทาง LINE https://lin.ee/qmkxwPn\nรหัสออเดอร์: '+o.id.slice(0,8))})
-      .catch(function(){say('ส่งสลิปไม่สำเร็จ ไม่ต้องโอนซ้ำ\nกรุณาส่งสลิปให้ร้านทาง LINE https://lin.ee/qmkxwPn')})
+    lock(true);say('กำลังตรวจสลิป...');
+    var data=new FormData();
+    data.append('slip',file);data.append('type','tmn');data.append('price',o.item.price);
+    fetch(SLIP_URL,{method:'POST',body:data}).then(function(r){return r.json()})
+      .then(function(d){
+        if(d.status!=='success'){say('❌ '+d.message);return}
+        done=true;$('shTmnSlip').value='';
+        return paid(o,d.amount,[{name:'อ้างอิงสลิป',value:String(d.ref||'-')}]);
+      })
+      .catch(function(){say('❌ ตรวจสลิปไม่สำเร็จ ไม่ต้องโอนซ้ำ ลองกดส่งใหม่อีกครั้ง\nหรือทักร้านทาง LINE https://lin.ee/qmkxwPn')})
       .then(function(){lock(false);if(done)$('shSendSlip').disabled=$('shSendTmn').disabled=true});
   };
   // เติมกระเป๋าเงิน: ส่งสลิปให้แอดมิน แล้วแอดมินปรับยอดในหน้าแอดมิน
