@@ -3109,9 +3109,9 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
     var l=read('mickeyOrders',[]);l.unshift({id:o.id,name:o.item.name,price:o.item.price,time:Date.now(),status:'queue'});save(l);orders();
   }
   // ได้รับเงินแล้ว: เช็กยอด แล้วส่งออเดอร์
-  function paid(o,amount,extra){
+  function paid(o,amount,extra,credited){
     var cost=Number(o.item.price), got=Number(amount)||0;
-    var fields=[{name:'ยอดที่ได้รับ',value:got+' บาท'}].concat(extra||[]);
+    var fields=[{name:'ยอดที่ได้รับ',value:got+' บาท'},{name:'เข้ายอดคงเหลือลูกค้า',value:(credited||0)+' บาท'}].concat(extra||[]);
     var code='\nรหัสออเดอร์: '+o.id.slice(0,8);
     if(got<cost){
       return notify(o,'⚠️ ยอดเงินไม่ครบ ยังไม่ต้องส่งของ',fields).catch(function(){}).then(function(){
@@ -3119,7 +3119,7 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
     }
     keep(o);
     return notify(o,got>cost?'🛒 ออเดอร์ใหม่ (จ่ายเกิน)':'🛒 มีคำสั่งซื้อใหม่ (จ่ายแล้ว)',fields)
-      .then(function(){say('✅ รับเงิน '+got+' บาท และส่งคำสั่งซื้อแล้วค้าบ 🩵'+(got>cost?'\nจ่ายเกิน ทักร้านทาง LINE เพื่อรับส่วนต่าง':'')+code)})
+      .then(function(){say('✅ รับเงิน '+got+' บาท และส่งคำสั่งซื้อแล้วค้าบ 🩵'+(credited>0?'\nส่วนเกิน '+credited+' บาท เข้ายอดคงเหลือแล้ว':got>cost?'\nจ่ายเกิน ทักร้านทาง LINE เพื่อรับส่วนต่าง':'')+code)})
       .catch(function(){say('รับเงินแล้ว แต่ส่งออเดอร์ไม่สำเร็จ อย่าจ่ายซ้ำ\nกรุณาทักร้านทาง LINE https://lin.ee/qmkxwPn'+code)});
   }
   function lock(on){busy=on;$('shSendSlip').disabled=$('shSendTmn').disabled=on;$('shClose').disabled=on}
@@ -3133,7 +3133,7 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
       .then(function(d){
         if(d.status!=='success'){say('❌ '+d.message);return}
         done=true;
-        return paid(o,d.amount,[{name:'อ้างอิงสลิป',value:String(d.ref||'-')},{name:'ชื่อผู้โอน',value:String(d.senderName||'-')}]);
+        return paid(o,d.amount,[{name:'อ้างอิงสลิป',value:String(d.ref||'-')},{name:'ชื่อผู้โอน',value:String(d.senderName||'-')}],d.credited);
       },function(){
         // ตรวจไม่ได้: ไม่รับออเดอร์ ให้ลูกค้ากดส่งใหม่
         say('❌ ตรวจสลิปไม่สำเร็จ ไม่ต้องโอนซ้ำ ลองกดส่งใหม่อีกครั้ง\nหรือทักร้านทาง LINE https://lin.ee/qmkxwPn');
@@ -3168,12 +3168,12 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
     var o=newOrder('QR ทรูมันนี่'), done=false;
     lock(true);say('กำลังตรวจสลิป...');
     var data=new FormData();
-    data.append('slip',file);data.append('type','tmn');data.append('price',o.item.price);
+    data.append('slip',file);data.append('member',o.who);data.append('type','tmn');data.append('price',o.item.price);
     fetch(SLIP_URL,{method:'POST',body:data}).then(function(r){return r.json()})
       .then(function(d){
         if(d.status!=='success'){say('❌ '+d.message);return}
         done=true;$('shTmnSlip').value='';
-        return paid(o,d.amount,[{name:'อ้างอิงสลิป',value:String(d.ref||'-')}]);
+        return paid(o,d.amount,[{name:'อ้างอิงสลิป',value:String(d.ref||'-')}],d.credited);
       })
       .catch(function(){say('❌ ตรวจสลิปไม่สำเร็จ ไม่ต้องโอนซ้ำ ลองกดส่งใหม่อีกครั้ง\nหรือทักร้านทาง LINE https://lin.ee/qmkxwPn')})
       .then(function(){lock(false);if(done)$('shSendSlip').disabled=$('shSendTmn').disabled=true});
