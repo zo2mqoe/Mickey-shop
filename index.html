@@ -3421,6 +3421,26 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
     }).then(function(w){return w.recognize(file)}).then(function(r){return r.data.text});
   }
 
+  // ยอดเงินในสลิป: ทำภาพเป็นขาวดำก่อน ไม่งั้นอ่านตัวเลขพลาด
+  function blackWhite(file){
+    return createImageBitmap(file).then(function(img){
+      var c=document.createElement('canvas');c.width=1300;c.height=Math.round(img.height*1300/img.width);
+      var x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+      var d=x.getImageData(0,0,c.width,c.height),p=d.data;
+      for(var i=0;i<p.length;i+=4){var v=p[i]*0.3+p[i+1]*0.59+p[i+2]*0.11>140?255:0;p[i]=p[i+1]=p[i+2]=v}
+      x.putImageData(d,0,0);return c;
+    });
+  }
+  function slipAmount(text){
+    var list=text.replace(/\d+(?:\.\d+){2,}/g,' ').match(/\d[\d,]*\s?\.\s?\d{2}(?![\d.])/g)||[];
+    return list.reduce(function(max,n){return Math.max(max,Number(n.replace(/[,\s]/g,''))||0)},0);
+  }
+  window.mkSlipAmount=slipAmount;
+  function readAmount(file){
+    return blackWhite(file).then(function(c){return worker.then(function(w){return w.recognize(c)})})
+      .then(function(r){return slipAmount(r.data.text)});
+  }
+
   function gate(inputId,buttonId,appLocked){
     var input=document.getElementById(inputId), btn=document.getElementById(buttonId);
     if(!input||!btn)return null;
@@ -3446,10 +3466,18 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
       if(!file)return;
       var mine=run;
       show('⏳ กำลังอ่านสลิป รอสักครู่ค้าบ...');
+      var price=/^sh/.test(inputId)?Number(document.getElementById('shPrice').textContent.replace(/[^0-9.]/g,'')):0;
+      var got=0;
       read(file).then(function(text){
+        if(!price)return text;
+        return readAmount(file).then(function(a){got=a;return text});
+      }).then(function(text){
         if(mine!==run)return;
         var m=window.mkSlipMatch(text);
-        if(m.name&&m.account){
+        if(m.name&&m.account&&price&&got<price){
+          note.style.whiteSpace='pre-line';
+          show((got?'❌ ยอดในสลิป '+got+' บาท ไม่ครบราคา '+price+' บาท':'❌ อ่านยอดเงินในสลิปไม่ได้')+'\nไม่ต้องโอนซ้ำ กรุณาส่งสลิปทาง LINE ของร้าน','#B91C1C');
+        }else if(m.name&&m.account){
           approved=file;
           if(!(appLocked&&appLocked()))btn.disabled=false;
           paint();show('✅ พบชื่อและเลขบัญชีผู้รับของร้าน กดส่งได้เลยค้าบ','#15803D');
