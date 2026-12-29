@@ -3841,5 +3841,46 @@ document.addEventListener('click',function(e){
   if(card)card.classList.add('fx-on');
 },true);
 </script>
+<script>
+// Cloudflare Turnstile: หน้าล็อกอิน / สมัคร / ลืมรหัส
+(function(){
+  var SITE_KEY='0x4AAAAAAHHwl5su1JfMjeiI'; // <<< วาง Site Key ตรงนี้ (ห้ามใส่ Secret Key)
+  if(!SITE_KEY)return;
+  var forms={loginForm:'loginError',registerForm:'regError',forgotForm:'forgotError'};
+  var boxes={};
+  Object.keys(forms).forEach(function(id){
+    var f=document.getElementById(id);if(!f)return;
+    var el=document.createElement('div');el.style.cssText='margin:12px 0;min-height:65px';
+    f.insertBefore(el,f.querySelector('.login-submit'));
+    boxes[id]={el:el,wid:null};
+  });
+  function draw(id){
+    var b=boxes[id];
+    if(b.wid!==null||!window.turnstile||!b.el.offsetParent)return;
+    b.wid=turnstile.render(b.el,{sitekey:SITE_KEY,theme:'auto',size:'flexible',language:'th'});
+  }
+  function drawAll(){Object.keys(boxes).forEach(draw)}
+  // ดักก่อนโค้ดเดิม ถ้ายังไม่ผ่านการตรวจจะไม่ให้กดต่อ
+  document.addEventListener('submit',function(e){
+    var id=e.target.id,b=boxes[id];if(!b)return;
+    var msg=document.getElementById(forms[id]);
+    if(!window.turnstile||b.wid===null||!turnstile.getResponse(b.wid)){
+      e.preventDefault();e.stopPropagation();
+      if(msg){msg.classList.remove('ok');msg.textContent='รอให้ขึ้น “สำเร็จ” ในช่องตรวจสอบก่อนนะงับ';}
+      drawAll();return;
+    }
+    if(msg)msg.textContent='';
+    setTimeout(function(){turnstile.reset(b.wid)},0);
+  },true);
+  // วาดกล่องตอนฟอร์มแสดงบนจอ
+  var watch=new MutationObserver(drawAll);
+  ['loginOverlay','loginFormView','loginForm','registerForm','forgotForm'].forEach(function(id){
+    var n=document.getElementById(id);if(n)watch.observe(n,{attributes:true,attributeFilter:['class','hidden']});
+  });
+  var s=document.createElement('script');
+  s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  s.async=true;s.onload=drawAll;document.head.appendChild(s);
+})();
+</script>
 </body>
 </html>
