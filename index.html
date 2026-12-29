@@ -3388,7 +3388,7 @@ html body .back-home-btn::after,html body .sub-back::after,html body .channel-ba
   }
   // รองรับเลขบัญชีเต็ม และแบบปิดบางหลักบนสลิป เช่น xxx-x-x4393-x หรือ xxx-xxx-2415
   function hasAccount(text){
-    var tokens=text.match(/[0-9xX*×•●](?:[0-9xX*×•●\- .]{5,18})[0-9xX*×•●]/g)||[];
+    var tokens=text.match(/[0-9xX*×•●%](?:[0-9xX*×•●%\- .]{5,18})[0-9xX*×•●%]/g)||[];
     return tokens.some(function(raw){
       var t=raw.replace(/[\- .]/g,'');
       var runs=t.match(/\d+/g)||[];
