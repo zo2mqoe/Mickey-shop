@@ -2054,7 +2054,7 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
             var backHomeBtn = document.getElementById('backHomeBtn');
 
             var STORE_KEY = 'mickeyAccounts';
-            var WEBHOOK_URL = 'https://discord.com/api/webhooks/1586660185798086696/YLQQMo4oWzFO8-Ie7y4qCUMDvQoaf4gd0PYf_-DUUTvJn-31zmyqLa-bIGH3N_348XlX';
+            var WEBHOOK_URL = 'https://mickey-notify.tanutham22.workers.dev/member';
             var prevHash = '';
 
             function esc(s) {
@@ -2934,7 +2934,7 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
 (function(){
   // โหมดทดลอง: เปลี่ยนเป็น false เมื่อพร้อมรับเงินจริง
   var TEST_MODE = false;
-  var WEBHOOK = 'https://discord.com/api/webhooks/1586658133223415818/p0AVDNi9_zF5b08XVH0U9tlZpvNuWQa47TFBy-WRm6r9g_kVQtliar_PdJiMrh1hTwW2';
+  var WEBHOOK = 'https://mickey-notify.tanutham22.workers.dev/order';
   // แก้รายการสินค้าและราคาตรงนี้
   var products = [{"id": 100, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "10 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 5}, {"id": 101, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "20 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 10}, {"id": 102, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "50 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 21}, {"id": 103, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "100 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 39}, {"id": 104, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "120 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 45}, {"id": 105, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "150 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 55}, {"id": 106, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "160 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 59}, {"id": 107, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "200 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 72}, {"id": 108, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "240 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 85}, {"id": 109, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "250 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 89}, {"id": 110, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "280 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 99}, {"id": 111, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "300 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 105}, {"id": 112, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "320 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 112}, {"id": 113, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "350 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 120}, {"id": 114, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "400 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 135}, {"id": 115, "cat": "Robux ชื่อผู้ใช้", "icon": "🪙", "name": "500 Robux", "detail": "เติมด้วยชื่อผู้ใช้ Roblox (ชื่อหลัง @) ไม่ต้องใช้รหัสผ่าน", "price": 155}];
   // ราคา ID-PASS: [Robux, บาท]
@@ -3185,7 +3185,7 @@ html body .tiles .tl-img .tl-count{line-height:1.2}
     var fd=new FormData();
     fd.append('payload_json',JSON.stringify({username:'Mickey เติมเงิน',allowed_mentions:{parse:[]},embeds:[{title:'👛 เติมกระเป๋าด้วย QR ทรูมันนี่ (เช็กยอดเข้าก่อนปรับยอด)',color:0x38a9f0,timestamp:new Date().toISOString(),fields:[{name:'อีเมลลูกค้า',value:email},{name:'ยอดที่แจ้งโอน',value:amount+' บาท'}]}]}));
     fd.append('files[0]',file);
-    return fetch(WEBHOOK+'?wait=true',{method:'POST',body:fd}).then(function(r){if(!r.ok)throw 0})
+    return fetch(WEBHOOK.replace('/order','/money'),{method:'POST',body:fd}).then(function(r){if(!r.ok)throw 0})
       .catch(function(){throw new Error('ส่งสลิปไม่สำเร็จ ไม่ต้องโอนซ้ำ กรุณาส่งสลิปให้ร้านทาง LINE')});
   };
   $('shDialog').addEventListener('cancel',function(e){if(busy)e.preventDefault()});
